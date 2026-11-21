@@ -3,7 +3,7 @@ import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { useFagsak } from '@hooks/useFagsak';
 import { useModal } from '@hooks/useModal';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
-import { Button, Fieldset, InfoCard, Modal, Textarea, VStack } from '@navikt/ds-react';
+import { Button, Dialog, Fieldset, InfoCard, Textarea, VStack } from '@navikt/ds-react';
 import { useIsMutating } from '@tanstack/react-query';
 import { FormProvider, useController, useFormContext } from 'react-hook-form';
 
@@ -22,18 +22,21 @@ export function LåsOppFagsakModal() {
         mutationKey: mutationKeys.låsOppFagsak(fagsak.id),
     });
 
+    function onOpenChange() {
+        if (antallPågåendeOpplåsinger === 0) {
+            lukkModal();
+        }
+    }
+
     return (
-        <Modal
-            open={erModalÅpen}
-            width={bredde}
-            onClose={lukkModal}
-            // Hindrer at Escape og lukkeknappen avmonterer skjemaet mens opplåsingen er underveis.
-            onBeforeClose={() => antallPågåendeOpplåsinger === 0}
-            header={{ heading: tittel, size: 'medium' }}
-            portal={true}
-        >
-            {erModalÅpen && <Innhold />}
-        </Modal>
+        <Dialog open={erModalÅpen} onOpenChange={onOpenChange}>
+            <Dialog.Popup width={bredde} closeOnOutsideClick={false}>
+                <Dialog.Header>
+                    <Dialog.Title>{tittel}</Dialog.Title>
+                </Dialog.Header>
+                {erModalÅpen && <Innhold />}
+            </Dialog.Popup>
+        </Dialog>
     );
 }
 
@@ -47,7 +50,7 @@ function Innhold() {
     } = form;
     return (
         <>
-            <Modal.Body>
+            <Dialog.Body>
                 <VStack gap={'space-16'}>
                     <InfoCard data-color="info">
                         <InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
@@ -63,8 +66,11 @@ function Innhold() {
                         </form>
                     </FormProvider>
                 </VStack>
-            </Modal.Body>
-            <Modal.Footer>
+            </Dialog.Body>
+            <Dialog.Footer>
+                <Button variant={'tertiary'} size={'small'} onClick={() => lukkModal()} disabled={isSubmitting}>
+                    Avbryt
+                </Button>
                 <Button
                     form={LÅS_OPP_FAGSAK_FORM_ID}
                     variant={'primary'}
@@ -74,10 +80,7 @@ function Innhold() {
                 >
                     Bekreft
                 </Button>
-                <Button variant={'tertiary'} size={'small'} onClick={() => lukkModal()} disabled={isSubmitting}>
-                    Avbryt
-                </Button>
-            </Modal.Footer>
+            </Dialog.Footer>
         </>
     );
 }
