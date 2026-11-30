@@ -18,7 +18,6 @@ import type {
     Tilbakekrevingsbehandlingstype,
     TilbakekrevingsbehandlingÅrsak,
 } from './tilbakekrevingsbehandling';
-import type { ITotrinnskontroll } from './totrinnskontroll';
 import type { IRestEndretUtbetalingAndel } from './utbetalingAndel';
 import type { Utbetalingsperiode } from './utbetalingsperiode';
 import type { IVedtakForBehandling } from './vedtak';
@@ -225,7 +224,6 @@ export interface IBehandling {
     steg: BehandlingSteg;
     stegTilstand: IRestStegTilstand[];
     søknadsgrunnlag?: ISøknadDTO;
-    totrinnskontroll?: ITotrinnskontroll;
     type: Behandlingstype;
     vedtak?: IVedtakForBehandling;
     utbetalingsperioder: Utbetalingsperiode[];
