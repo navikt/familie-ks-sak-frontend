@@ -10,6 +10,7 @@ import { loggHandlers } from './loggHandlers';
 import { personHandlers } from './personHandlers';
 import { saksbehandlerHandlers } from './saksbehandlerHandlers';
 import { tilbakekrevingHandlers } from './tilbakekrevingHandlers';
+import { totrinnskontrollHandlers } from './totrinnskontrollHandlers';
 import { vedtakHandlers } from './vedtakHandlers';
 import { versionHandlers } from './versionHandlers';
 
@@ -27,5 +28,6 @@ export const handlers = [
     ...endretUtbetalingAndelHandlers,
     ...loggHandlers,
     ...barnehagebarnHandlers,
+    ...totrinnskontrollHandlers,
     ...vedtakHandlers,
 ];
