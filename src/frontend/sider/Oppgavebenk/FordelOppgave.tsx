@@ -8,8 +8,7 @@ import { useSaksbehandler } from '@hooks/useSaksbehandler';
 import { useSjekkSaksbehandlertilgangTilIdent } from '@hooks/useSjekkSaksbehandlertilgangTilIdent';
 import { Button } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { BehandlingstypeFilter, type IOppgave, OppgavetypeFilter } from '@typer/oppgave';
-import { hentFnrFraOppgaveIdenter } from '@utils/oppgave';
+import { BehandlingstypeFilter, hentFolkeregisterident, type IOppgave, OppgavetypeFilter } from '@typer/oppgave';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -43,7 +42,7 @@ export function FordelOppgave({ oppgave }: Props) {
         let navigerer = false;
 
         try {
-            const brukerIdent = hentFnrFraOppgaveIdenter(oppgave.identer);
+            const brukerIdent = hentFolkeregisterident(oppgave);
             const oppgavetype = OppgavetypeFilter[oppgave.oppgavetype as keyof typeof OppgavetypeFilter];
             const erTilbakekreving = oppgave.behandlingstype === BehandlingstypeFilter.ae0161;
 
