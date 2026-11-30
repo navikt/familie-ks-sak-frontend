@@ -7,6 +7,7 @@ import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestd
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/utbetalingsperiodeTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
@@ -16,6 +17,8 @@ import { useHentBehandling } from './useHentBehandling';
 
 vi.mock('@api/hentBehandling');
 vi.mock('@hooks/useSkalObfuskereData');
+
+const behandlingId = BehandlingId.fra(1);
 
 beforeEach(() => {
     vi.mocked(useSkalObfuskereData).mockReturnValue(false);
@@ -55,7 +58,7 @@ describe('useHentBehandling', () => {
         const feil = new Error('Kunne ikke hente behandling');
         vi.mocked(hentBehandling).mockRejectedValue(feil);
 
-        const { result } = renderHook(() => useHentBehandling(1), {
+        const { result } = renderHook(() => useHentBehandling(behandlingId), {
             wrapper: TestProviders,
         });
 

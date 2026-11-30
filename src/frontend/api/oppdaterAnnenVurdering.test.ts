@@ -2,6 +2,7 @@ import { apiClient } from '@api/client/apiClient';
 import { oppdaterAnnenVurdering } from '@api/oppdaterAnnenVurdering';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { Resultat } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -15,18 +16,19 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId: 123, resultat: Resultat.OPPFYLT });
+const behandlingId = BehandlingId.fra(123);
+const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId, resultat: Resultat.OPPFYLT });
 
 describe('oppdaterAnnenVurdering', () => {
     test('skal sende PUT-forespørsel med riktig URL og data', async () => {
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         vi.mocked(apiClient.put).mockResolvedValueOnce(behandling);
 
-        const svar = await oppdaterAnnenVurdering(123, annenVurdering);
+        const svar = await oppdaterAnnenVurdering(behandlingId, annenVurdering);
 
         expect(apiClient.put).toHaveBeenCalledTimes(1);
         expect(apiClient.put).toHaveBeenCalledWith({
-            url: '/familie-ks-sak/api/vilkårsvurdering/123/annenvurdering',
+            url: `/familie-ks-sak/api/vilkårsvurdering/${behandlingId}/annenvurdering`,
             data: annenVurdering,
         });
         expect(svar).toEqual(behandling);
@@ -35,6 +37,6 @@ describe('oppdaterAnnenVurdering', () => {
     test('skal kaste videre feilen dersom apiClient.put feiler', async () => {
         vi.mocked(apiClient.put).mockRejectedValueOnce(new Error('Noe gikk galt'));
 
-        await expect(oppdaterAnnenVurdering(123, annenVurdering)).rejects.toThrow('Noe gikk galt');
+        await expect(oppdaterAnnenVurdering(behandlingId, annenVurdering)).rejects.toThrow('Noe gikk galt');
     });
 });

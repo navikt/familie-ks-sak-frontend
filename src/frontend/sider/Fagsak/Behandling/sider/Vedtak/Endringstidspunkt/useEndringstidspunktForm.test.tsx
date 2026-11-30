@@ -9,7 +9,7 @@ import { server } from '@testutils/mocks/node';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import type { IBehandling } from '@typer/behandling';
+import { BehandlingId, type IBehandling } from '@typer/behandling';
 import type { IMinimalFagsak } from '@typer/fagsak';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
@@ -17,6 +17,8 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { EndringstidspunktDialogProvider, useEndringstidspunktDialogContext } from './EndringstidspunktDialogContext';
 import { Feltnavn, useEndringstidspunktForm } from './useEndringstidspunktForm';
+
+const behandlingId = BehandlingId.fra(1);
 
 interface Props extends PropsWithChildren {
     fagsak?: IMinimalFagsak;
@@ -92,8 +94,8 @@ describe('useEndringstidspunktForm', () => {
     });
 
     test('oppdaterer behandling, lukker dialog og nullstiller skjemaet ved vellykket innsending', async () => {
-        const behandling = lagBehandling({ behandlingId: 1 });
-        const oppdatertBehandling = lagBehandling({ behandlingId: 1, endringstidspunkt: '2024-01-01' });
+        const behandling = lagBehandling({ behandlingId });
+        const oppdatertBehandling = lagBehandling({ behandlingId, endringstidspunkt: '2024-01-01' });
 
         server.use(
             http.put('/familie-ks-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -109,12 +111,12 @@ describe('useEndringstidspunktForm', () => {
 
         await waitFor(() => expect(result.current.dialog.erDialogÅpen).toBe(false));
         await waitFor(() => expect(settBehandling).toHaveBeenCalledWith(oppdatertBehandling));
-        expect(queryClient.getQueryData(queryKeys.behandling(1))).toEqual(oppdatertBehandling);
+        expect(queryClient.getQueryData(queryKeys.behandling(behandlingId))).toEqual(oppdatertBehandling);
         await waitFor(() => expect(result.current.form.getValues()).toEqual({ [Feltnavn.ENDRINGSTIDSPUNKT]: null }));
     });
 
     test('setter root-feil med feilmelding fra api og lar dialog stå åpen ved funksjonell feil', async () => {
-        const behandling = lagBehandling({ behandlingId: 2 });
+        const behandling = lagBehandling({ behandlingId });
 
         server.use(
             http.put('/familie-ks-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -135,7 +137,7 @@ describe('useEndringstidspunktForm', () => {
     });
 
     test('setter en generisk feilmelding og lar dialog stå åpen ved nettverksfeil', async () => {
-        const behandling = lagBehandling({ behandlingId: 3 });
+        const behandling = lagBehandling({ behandlingId });
 
         server.use(http.put('/familie-ks-sak/api/vedtaksperioder/endringstidspunkt', () => HttpResponse.error()));
 

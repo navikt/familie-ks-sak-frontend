@@ -1,5 +1,6 @@
 import { RessursStatus } from '@navikt/familie-typer/dist/ressurs';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { oppdaterVilkårsvurdering } from './oppdaterVilkårsvurdering';
@@ -8,10 +9,12 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+const behandlingId = BehandlingId.fra(123);
+
 describe('oppdaterVilkårsvurdering', () => {
     test('kaller request med riktig metode og URL, og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
 
         const mockRequest = vi.fn().mockResolvedValue({
             status: RessursStatus.SUKSESS,
@@ -37,6 +40,6 @@ describe('oppdaterVilkårsvurdering', () => {
         });
 
         // Act & assert
-        await expect(oppdaterVilkårsvurdering(mockRequest, 123)).rejects.toThrow();
+        await expect(oppdaterVilkårsvurdering(mockRequest, behandlingId)).rejects.toThrow();
     });
 });

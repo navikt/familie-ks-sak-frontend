@@ -1,11 +1,14 @@
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagVilkårResultatUi } from '@testutils/testdata/vilkårResultatTestdata';
+import { BehandlingId } from '@typer/behandling';
 import { PersonType } from '@typer/person';
 import type { IRestVilkårResultat } from '@typer/vilkår';
 import { Resultat, UtdypendeVilkårsvurderingGenerell, VilkårType } from '@typer/vilkår';
 import { describe, expect, test } from 'vitest';
 
 import { lagVilkårResultatFormValues, tilEndreVilkårResultat, VilkårResultatFelt } from './useVilkårResultatSkjema';
+
+const behandlingId = BehandlingId.fra(100);
 
 const barn = lagGrunnlagPerson({
     personIdent: '12345678910',
@@ -16,7 +19,7 @@ const barn = lagGrunnlagPerson({
 
 const lagVilkårResultat = (vilkårResultat: Partial<IRestVilkårResultat> = {}) =>
     lagVilkårResultatUi({
-        behandlingId: 100,
+        behandlingId,
         erVurdert: true,
         begrunnelse: 'En begrunnelse',
         periodeFom: '2024-05-17',
