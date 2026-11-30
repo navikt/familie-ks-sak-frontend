@@ -4,8 +4,7 @@ import { useHentFagsakPaaPerson } from '@hooks/useHentFagsakPaaPerson';
 import { useSjekkSaksbehandlertilgangTilIdent } from '@hooks/useSjekkSaksbehandlertilgangTilIdent';
 import { Button } from '@navikt/ds-react';
 import type { IOppgave } from '@typer/oppgave';
-import { OppgavetypeFilter, oppgaveTypeFilter } from '@typer/oppgave';
-import { hentFnrFraOppgaveIdenter } from '@utils/oppgave';
+import { hentFolkeregisterident, OppgavetypeFilter, oppgaveTypeFilter } from '@typer/oppgave';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -28,7 +27,7 @@ export function OppgaveDirektelenke({ oppgave }: Props) {
         settLaster(true);
         let navigerer = false;
         try {
-            const brukerIdent = hentFnrFraOppgaveIdenter(oppgave.identer);
+            const brukerIdent = hentFolkeregisterident(oppgave);
             if (brukerIdent) {
                 const tilgangsresultat = await sjekkSaksbehandlertilgangTilIdent({ brukerIdent });
                 if (!tilgangsresultat.saksbehandlerHarTilgang) {
@@ -51,7 +50,7 @@ export function OppgaveDirektelenke({ oppgave }: Props) {
         settLaster(true);
         let navigerer = false;
         try {
-            const brukerIdent = hentFnrFraOppgaveIdenter(oppgave.identer);
+            const brukerIdent = hentFolkeregisterident(oppgave);
             if (!brukerIdent) {
                 visManglerTilgangModal();
                 return;
