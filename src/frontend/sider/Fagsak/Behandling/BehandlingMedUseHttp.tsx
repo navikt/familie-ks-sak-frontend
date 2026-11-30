@@ -1,3 +1,4 @@
+import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
@@ -38,6 +39,12 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
 
     const [behandlingRessurs, settBehandlingRessurs] = useState<Ressurs<IBehandling>>(byggTomRessurs());
 
+    const {
+        data: brevmottakere,
+        isPending: brevmottakereIsPending,
+        error: brevmottakereError,
+    } = useHentBrevmottakere(behandlingId);
+
     useEffect(() => {
         settBehandlingRessurs(byggTomRessurs());
         request<void, IBehandling>({
@@ -60,7 +67,7 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         return <div />;
     }
 
-    if (behandlingRessurs.status === RessursStatus.HENTER) {
+    if (behandlingRessurs.status === RessursStatus.HENTER || brevmottakereIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -81,13 +88,21 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
 
     if (
         behandlingRessurs.status === RessursStatus.FEILET ||
-        behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL
+        behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL ||
+        brevmottakereError
     ) {
+        const feilmelding =
+            behandlingRessurs.status === RessursStatus.FEILET ||
+            behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL
+                ? behandlingRessurs.frontendFeilmelding
+                : brevmottakereError?.message;
+
         return (
             <GlobalAlert status={'error'}>
                 <GlobalAlert.Header>
-                    <GlobalAlert.Title>{behandlingRessurs.frontendFeilmelding}</GlobalAlert.Title>
+                    <GlobalAlert.Title>Feil oppstod ved innlasting av behandling</GlobalAlert.Title>
                 </GlobalAlert.Header>
+                <GlobalAlert.Content>{feilmelding}</GlobalAlert.Content>
             </GlobalAlert>
         );
     }
@@ -105,7 +120,7 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
                 settBehandlingRessurs(byggSuksessRessurs(behandling));
             }}
         >
-            <BrevmottakereBehandlingProvider brevmottakere={behandling.brevmottakere}>
+            <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                 <KontrollsiderProvider>
                     <HenleggBehandlingModal />
                     <HenleggBehandlingVeivalgModal />
