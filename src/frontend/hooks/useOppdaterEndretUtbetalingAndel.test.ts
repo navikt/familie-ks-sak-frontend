@@ -2,6 +2,7 @@ import { oppdaterEndretUtbetalingAndel } from '@api/oppdaterEndretUtbetalingAnde
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -14,13 +15,14 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+const behandlingId = BehandlingId.fra(123);
 const payload: IRestEndretUtbetalingAndel = { id: 456, prosent: 100 };
-const parametre = { behandlingId: 123, endretUtbetalingAndelId: 456 };
+const parametre = { behandlingId, endretUtbetalingAndelId: 456 };
 
 describe('useOppdaterEndretUtbetalingAndel', () => {
     test('kaller oppdaterEndretUtbetalingAndel med riktige parametre', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         vi.mocked(oppdaterEndretUtbetalingAndel).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOppdaterEndretUtbetalingAndel(parametre), { wrapper: TestProviders });
@@ -30,7 +32,7 @@ describe('useOppdaterEndretUtbetalingAndel', () => {
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(oppdaterEndretUtbetalingAndel).toHaveBeenCalledWith(123, 456, payload);
+        expect(oppdaterEndretUtbetalingAndel).toHaveBeenCalledWith(behandlingId, 456, payload);
         expect(result.current.data).toEqual(behandling);
     });
 

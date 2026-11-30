@@ -1,4 +1,5 @@
 import { type MutationKey, QueryClient } from '@tanstack/react-query';
+import { BehandlingId } from '@typer/behandling';
 import { FagsakId } from '@typer/fagsak';
 import { describe, expect, test } from 'vitest';
 
@@ -20,7 +21,7 @@ const grupper = [
         mutationKeys.sendInformasjonsbrev,
         mutationKeys.låsOppFagsak,
     ]),
-    lagGruppe('behandling', somTall, [
+    lagGruppe('behandling', BehandlingId.fra, [
         mutationKeys.sendBehandlingBrev,
         mutationKeys.opprettSammensattKontrollsak,
         mutationKeys.slettSammensattKontrollsak,

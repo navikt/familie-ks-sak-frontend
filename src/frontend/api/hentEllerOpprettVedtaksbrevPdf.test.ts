@@ -1,4 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { hentEllerOpprettVedtaksbrevPdf } from './hentEllerOpprettVedtaksbrevPdf';
@@ -13,12 +14,17 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+const behandlingId = BehandlingId.fra(123);
 const base64Pdf = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 
 describe('hentEllerOpprettVedtaksbrevPdf', () => {
     test.each([
-        ['GET', 'forhaandsvis-vedtaksbrev', '/familie-ks-sak/api/brev/forhaandsvis-vedtaksbrev/123'],
-        ['POST', 'forhaandsvis-og-lagre-vedtaksbrev', '/familie-ks-sak/api/brev/forhaandsvis-og-lagre-vedtaksbrev/123'],
+        ['GET', 'forhaandsvis-vedtaksbrev', `/familie-ks-sak/api/brev/forhaandsvis-vedtaksbrev/${behandlingId}`],
+        [
+            'POST',
+            'forhaandsvis-og-lagre-vedtaksbrev',
+            `/familie-ks-sak/api/brev/forhaandsvis-og-lagre-vedtaksbrev/${behandlingId}`,
+        ],
     ] as const)(
         'kaller apiClient.request med httpMethod %s og riktig URL for urlSegment %s',
         async (httpMethod, urlSegment, forventetUrl) => {
@@ -26,7 +32,7 @@ describe('hentEllerOpprettVedtaksbrevPdf', () => {
 
             const result = await hentEllerOpprettVedtaksbrevPdf(httpMethod, {
                 urlSegment,
-                behandlingId: 123,
+                behandlingId,
             });
 
             expect(apiClient.request).toHaveBeenCalledWith({
@@ -43,7 +49,7 @@ describe('hentEllerOpprettVedtaksbrevPdf', () => {
         await expect(
             hentEllerOpprettVedtaksbrevPdf('POST', {
                 urlSegment: 'forhaandsvis-og-lagre-vedtaksbrev',
-                behandlingId: 123,
+                behandlingId,
             })
         ).rejects.toThrow('Noe gikk galt');
     });

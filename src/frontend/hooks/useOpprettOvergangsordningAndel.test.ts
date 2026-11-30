@@ -2,6 +2,7 @@ import { opprettOvergangsordningAndel } from '@api/opprettOvergangsordningAndel'
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
+import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useOpprettOvergangsordningAndel } from './useOpprettOvergangsordningAndel';
@@ -12,12 +13,13 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const parameters = { behandlingId: 123 };
+const behandlingId = BehandlingId.fra(123);
+const parameters = { behandlingId };
 
 describe('useOpprettOvergangsordningAndel', () => {
     test('kaller opprettOvergangsordningAndel med riktig behandlingId', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         vi.mocked(opprettOvergangsordningAndel).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOpprettOvergangsordningAndel(), {
@@ -35,7 +37,7 @@ describe('useOpprettOvergangsordningAndel', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId: 123 });
+        const behandling = lagBehandling({ behandlingId });
         const onSuccess = vi.fn();
         vi.mocked(opprettOvergangsordningAndel).mockResolvedValue(behandling);
 
