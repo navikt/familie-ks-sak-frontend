@@ -47,7 +47,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         søknadsgrunnlag: undefined,
         totrinnskontroll: undefined,
         type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-        vedtak: undefined,
         utbetalingsperioder: [],
         endretUtbetalingAndeler: [],
         overgangsordningAndeler: [],

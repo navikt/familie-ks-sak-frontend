@@ -1,6 +1,7 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { SimuleringContainer } from '@sider/Fagsak/Behandling/sider/Simulering/SimuleringContainer';
+import { VedtakBehandlingProvider } from '@sider/Fagsak/Behandling/VedtakBehandlingContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
 import { server } from '@testutils/mocks/node';
@@ -9,6 +10,7 @@ import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
 import { SimuleringTestdata } from '@testutils/testdata/simuleringTestdata';
 import { lagTilbakekreving } from '@testutils/testdata/tilbakekrevingTestdata';
+import { lagVedtak } from '@testutils/testdata/vedtakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import { Tilbakekrevingsvalg } from '@typer/simulering';
 import { HttpResponse, http } from 'msw';
@@ -39,7 +41,9 @@ function renderTilbakekrevingsskjema() {
                 <TestProviders>
                     <FagsakProvider fagsak={lagFagsak()}>
                         <BrukerProvider bruker={lagPerson()}>
-                            <BehandlingProvider behandling={lagBehandling()}>{children}</BehandlingProvider>
+                            <BehandlingProvider behandling={lagBehandling()}>
+                                <VedtakBehandlingProvider vedtak={lagVedtak()}>{children}</VedtakBehandlingProvider>
+                            </BehandlingProvider>
                         </BrukerProvider>
                     </FagsakProvider>
                 </TestProviders>

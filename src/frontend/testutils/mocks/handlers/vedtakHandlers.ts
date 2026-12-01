@@ -1,11 +1,16 @@
 import { byggSuksessRessurs } from '@navikt/familie-typer';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
-import { BegrunnelseType } from '@typer/vedtak';
+import { BegrunnelseType, type IVedtakForBehandling } from '@typer/vedtak';
 import type { IVedtaksperiodeMedBegrunnelser } from '@typer/vedtaksperiode';
 import { HttpResponse, http } from 'msw';
 
+import { VedtakTestdata } from '../../testdata/vedtakTestdata';
+
 export const vedtakHandlers = [
+    http.get<{ behandlingId: string }>('/familie-ks-sak/api/vedtak/behandling/:behandlingId', () => {
+        return HttpResponse.json(byggSuksessRessurs<IVedtakForBehandling>(VedtakTestdata.lagVedtak()));
+    }),
     http.get<{ behandlingId: string }>(
         '/familie-ks-sak/api/vedtaksperioder/behandling/:behandlingId/hent-vedtaksperioder',
         () => {

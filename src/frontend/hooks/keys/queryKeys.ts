@@ -99,6 +99,9 @@ export const queryKeys = {
     tilbakekreving: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'tilbakekreving'] as const;
     },
+    vedtak: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'vedtak'] as const;
+    },
 
     // Vedtaksperioder
     vedtaksperioder: vedtaksperioderQueryKey,
