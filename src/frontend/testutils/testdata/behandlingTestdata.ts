@@ -59,7 +59,6 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         utenlandskePeriodebeløp: [],
         valutakurser: [],
         sisteVedtaksperiodeVisningDato: undefined,
-        brevmottakere: [],
         manglendeSvalbardmerking: [],
         ...resten,
         behandlingId: BehandlingId.fra(behandlingId),

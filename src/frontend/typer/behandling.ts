@@ -1,4 +1,3 @@
-import type { BrevmottakerBehandling } from '@typer/brevmottaker';
 import type { IsoDatoString } from '@utils/dato';
 
 import type { BehandlingKategori } from './behandlingstema';
@@ -238,7 +237,6 @@ export interface IBehandling {
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];
     valutakurser: IRestValutakurs[];
     sisteVedtaksperiodeVisningDato?: IsoDatoString;
-    brevmottakere: BrevmottakerBehandling[];
     manglendeSvalbardmerking: ManglendeSvalbardmerking[];
 }
 

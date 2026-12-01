@@ -3,12 +3,10 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/utbetalingsperiodeTestdata';
 import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
 import { BehandlingId } from '@typer/behandling';
-import { Brevmottakertype } from '@typer/brevmottaker';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -32,7 +30,6 @@ describe('useHentBehandling', () => {
     test('skal hente behandlingen uten å obfuskere når obfuskering er slått av', async () => {
         const behandling = lagBehandling({
             personer: [lagGrunnlagPerson()],
-            brevmottakere: [lagBrevmottakerBehandling()],
         });
         vi.mocked(hentBehandling).mockResolvedValue(behandling);
 
@@ -99,7 +96,7 @@ describe('useHentBehandling', () => {
         expect(hentBehandling).toHaveBeenCalledTimes(1);
     });
 
-    test('skal obfuskere søknad, adresser, utbetalingsperioder og brevmottakere uten å mutere originaldata', async () => {
+    test('skal obfuskere søknad, adresser og utbetalingsperioder uten å mutere originaldata', async () => {
         const søker = lagGrunnlagPerson({
             navn: 'Søker',
             registerhistorikk: {
@@ -149,14 +146,6 @@ describe('useHentBehandling', () => {
                 })),
             },
             utbetalingsperioder: [utbetalingsperiode, { ...utbetalingsperiode, periodeFom: '2025-02-01' }],
-            brevmottakere: [
-                lagBrevmottakerBehandling({ adresselinje2: 'Etasje 2' }),
-                lagBrevmottakerBehandling({
-                    id: 2,
-                    type: Brevmottakertype.BRUKER_MED_UTENLANDSK_ADRESSE,
-                    adresselinje2: 'Etasje 3',
-                }),
-            ],
         });
         const originalBehandling = structuredClone(behandling);
         const queryClient = lagTestQueryClient();
@@ -190,29 +179,14 @@ describe('useHentBehandling', () => {
             ['[1] Barn Barnesen', '[2] Barn Barnesen', 'Søker Søkersen'],
             ['[1] Barn Barnesen', '[2] Barn Barnesen', 'Søker Søkersen'],
         ]);
-        expect(result.current.data?.brevmottakere).toEqual([
-            {
-                ...behandling.brevmottakere?.[0],
-                navn: 'Fullmektig',
-                adresselinje1: 'Mottakerveien 1',
-                adresselinje2: undefined,
-            },
-            {
-                ...behandling.brevmottakere?.[1],
-                navn: 'Bruker med utenlandsk adresse',
-                adresselinje1: 'Mottakerveien 1',
-                adresselinje2: undefined,
-            },
-        ]);
         expect(behandling).toEqual(originalBehandling);
         expect(queryClient.getQueryData(queryKeys.behandling(behandling.behandlingId))).toEqual(originalBehandling);
     });
 
-    test('skal kunne obfuskere behandling uten søknadsgrunnlag, registerhistorikk eller brevmottakere', async () => {
+    test('skal kunne obfuskere behandling uten søknadsgrunnlag eller registerhistorikk', async () => {
         const behandling = lagBehandling({
             personer: [lagGrunnlagPerson({ registerhistorikk: undefined })],
             søknadsgrunnlag: undefined,
-            brevmottakere: undefined,
         });
         vi.mocked(hentBehandling).mockResolvedValue(behandling);
         vi.mocked(useSkalObfuskereData).mockReturnValue(true);
