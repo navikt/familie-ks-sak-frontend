@@ -1,11 +1,11 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useSlettEndretUtbetalingAndel } from '@hooks/useSlettEndretUtbetalingAndel';
 import { TrashIcon } from '@navikt/aksel-icons';
 import { Button, HStack } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFormContext } from 'react-hook-form';
 
-import { useBehandlingContext } from '../../../../../BehandlingContext';
 import { useEndretUtbetalingAndelContext } from '../../EndretUtbetalingAndelContext';
 import type { EndretUtbetalingAndelFormValues } from '../endretUtbetalingAndelSkjemaTyper';
 
@@ -15,9 +15,10 @@ interface Props {
 
 export function SkjemaKnapper({ lukkSkjema }: Props) {
     const queryClient = useQueryClient();
+    const behandling = useBehandling();
 
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
     const { endretUtbetalingAndel } = useEndretUtbetalingAndelContext();
+
     const {
         reset,
         setError,
@@ -38,7 +39,6 @@ export function SkjemaKnapper({ lukkSkjema }: Props) {
         return slett()
             .then(oppdatertBehandling => {
                 queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-                settÅpenBehandling(oppdatertBehandling);
             })
             .catch(e => {
                 const message = e instanceof Error ? e.message : 'En ukjent feil oppstod.';

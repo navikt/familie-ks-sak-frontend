@@ -4,24 +4,18 @@ import { createContext, type PropsWithChildren, useContext } from 'react';
 
 interface Props extends PropsWithChildren {
     behandling: IBehandling;
-    settBehandling?: (behandling: IBehandling) => void;
 }
 
 interface BehandlingContextValue {
     behandling: IBehandling;
-    settÅpenBehandling: (behandling: IBehandling) => void;
 }
 
 const BehandlingContext = createContext<BehandlingContextValue | undefined>(undefined);
 
-export function BehandlingProvider({ behandling, settBehandling = () => {}, children }: Props) {
+export function BehandlingProvider({ behandling, children }: Props) {
     useNavigerAutomatiskTilSideForBehandlingssteg({ behandling });
 
-    return (
-        <BehandlingContext.Provider value={{ behandling, settÅpenBehandling: settBehandling }}>
-            {children}
-        </BehandlingContext.Provider>
-    );
+    return <BehandlingContext.Provider value={{ behandling }}>{children}</BehandlingContext.Provider>;
 }
 
 export function useBehandlingContext() {
