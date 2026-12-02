@@ -33,7 +33,9 @@ function Wrapper({ behandling, children }: { behandling: IBehandling; children: 
     return (
         <TestProviders
             saksbehandler={superbruker}
-            initialEntries={[{ pathname: `/fagsak/1/${behandling.behandlingId}/vilkaarsvurdering` }]}
+            initialEntries={[
+                { pathname: `/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering` },
+            ]}
         >
             <FagsakProvider fagsak={lagFagsak()}>
                 <BrukerProvider bruker={lagPerson()}>
