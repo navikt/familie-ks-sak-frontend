@@ -12,7 +12,7 @@ import { TilGodkjenning } from './TilGodkjenning';
 const behandlingId = BehandlingId.fra(2);
 
 const {
-    useBehandlingContextMock,
+    useBehandlingMock,
     useSendtTilTotrinnskontrollModalContextMock,
     useFeilutbetaltValutaTabellContextMock,
     useRefusjonEøsTabellContextMock,
@@ -24,7 +24,7 @@ const {
     invalidateQueriesMock,
     setQueryDataMock,
 } = vi.hoisted(() => ({
-    useBehandlingContextMock: vi.fn(),
+    useBehandlingMock: vi.fn(),
     useSendtTilTotrinnskontrollModalContextMock: vi.fn(),
     useFeilutbetaltValutaTabellContextMock: vi.fn(),
     useRefusjonEøsTabellContextMock: vi.fn(),
@@ -37,9 +37,7 @@ const {
     setQueryDataMock: vi.fn(),
 }));
 
-vi.mock('@sider/Fagsak/Behandling/BehandlingContext', () => ({
-    useBehandlingContext: useBehandlingContextMock,
-}));
+vi.mock('@hooks/useBehandling', () => ({ useBehandling: useBehandlingMock }));
 vi.mock('@sider/Fagsak/Behandling/sider/Vedtak/Totrinnskontroll/SendtTilTotrinnskontrollModalContext', () => ({
     useSendtTilTotrinnskontrollModalContext: useSendtTilTotrinnskontrollModalContextMock,
 }));
@@ -62,7 +60,6 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 
 const settFeilmeldingMock = vi.fn();
-const settÅpenBehandlingMock = vi.fn();
 const åpneModalMock = vi.fn();
 
 const defaultBehandling = lagBehandling({ årsak: BehandlingÅrsak.SØKNAD });
@@ -71,10 +68,7 @@ const defaultSaksbehandler = lagSaksbehandler({ enhet: '4833' });
 beforeEach(() => {
     vi.clearAllMocks();
 
-    useBehandlingContextMock.mockReturnValue({
-        behandling: defaultBehandling,
-        settÅpenBehandling: settÅpenBehandlingMock,
-    });
+    useBehandlingMock.mockReturnValue(defaultBehandling);
     useSendtTilTotrinnskontrollModalContextMock.mockReturnValue({ åpneModal: åpneModalMock });
     useFeilutbetaltValutaTabellContextMock.mockReturnValue({ erLeggTilFeilutbetaltValutaFormÅpen: false });
     useRefusjonEøsTabellContextMock.mockReturnValue({ erLeggTilRefusjonEøsFormÅpen: false });
@@ -160,10 +154,7 @@ describe('TilGodkjenning', () => {
         useVedtaksperioderContextMock.mockReturnValue({
             vedtaksperioder: [lagVedtaksperiodeMedBegrunnelser()],
         });
-        useBehandlingContextMock.mockReturnValue({
-            behandling: lagBehandling({ årsak: BehandlingÅrsak.SØKNAD }),
-            settÅpenBehandling: settÅpenBehandlingMock,
-        });
+        useBehandlingMock.mockReturnValue(lagBehandling({ årsak: BehandlingÅrsak.SØKNAD }));
 
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
 
@@ -180,10 +171,7 @@ describe('TilGodkjenning', () => {
     test('skal sende vedtak til beslutter uten begrunnelse når behandlingsårsak er teknisk endring', async () => {
         // Arrange
         useVedtaksperioderContextMock.mockReturnValue({ vedtaksperioder: [lagVedtaksperiodeMedBegrunnelser()] });
-        useBehandlingContextMock.mockReturnValue({
-            behandling: lagBehandling({ årsak: BehandlingÅrsak.TEKNISK_ENDRING }),
-            settÅpenBehandling: settÅpenBehandlingMock,
-        });
+        useBehandlingMock.mockReturnValue(lagBehandling({ årsak: BehandlingÅrsak.TEKNISK_ENDRING }));
 
         render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
 
@@ -244,8 +232,24 @@ describe('TilGodkjenning', () => {
         expect(invalidateQueriesMock).toHaveBeenCalled();
         expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.vedtak(behandlingId) });
         expect(setQueryDataMock).toHaveBeenCalledWith(queryKeys.behandling(behandlingId), oppdatertBehandling);
-        expect(settÅpenBehandlingMock).toHaveBeenCalled();
         expect(åpneModalMock).toHaveBeenCalled();
+    });
+
+    test('skal invalidere totrinnskontrollen når vedtaket er sendt til beslutter', async () => {
+        // Arrange
+        let onSuccessCallback: ((behandling: unknown) => Promise<void>) | undefined;
+        useSendVedtakTilBeslutterMock.mockImplementation(({ onSuccess }) => {
+            onSuccessCallback = onSuccess;
+            return { mutate: sendVedtakTilBeslutterMock, isPending: false };
+        });
+
+        render(<TilGodkjenning settFeilmelding={settFeilmeldingMock} />);
+
+        // Act
+        await onSuccessCallback?.(lagBehandling({ behandlingId }));
+
+        // Assert
+        expect(invalidateQueriesMock).toHaveBeenCalledWith({ queryKey: queryKeys.totrinnskontroll(behandlingId) });
     });
 
     test('skal kalle settFeilmelding med feilmelding fra onError-callback', () => {

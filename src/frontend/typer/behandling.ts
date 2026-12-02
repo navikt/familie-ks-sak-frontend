@@ -17,7 +17,6 @@ import type {
     Tilbakekrevingsbehandlingstype,
     TilbakekrevingsbehandlingÅrsak,
 } from './tilbakekrevingsbehandling';
-import type { ITotrinnskontroll } from './totrinnskontroll';
 import type { IRestEndretUtbetalingAndel } from './utbetalingAndel';
 import type { Utbetalingsperiode } from './utbetalingsperiode';
 import type { IRestPersonResultat, IRestStegTilstand } from './vilkår';
@@ -223,7 +222,6 @@ export interface IBehandling {
     steg: BehandlingSteg;
     stegTilstand: IRestStegTilstand[];
     søknadsgrunnlag?: ISøknadDTO;
-    totrinnskontroll?: ITotrinnskontroll;
     type: Behandlingstype;
     utbetalingsperioder: Utbetalingsperiode[];
     endretUtbetalingAndeler: IRestEndretUtbetalingAndel[];
@@ -231,7 +229,7 @@ export interface IBehandling {
     personerMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse[];
     årsak: BehandlingÅrsak;
     behandlingPåVent?: IBehandlingPåVent;
-    søknadMottattDato?: string;
+    søknadMottattDato?: string | null;
     endringstidspunkt?: string;
     kompetanser: IRestKompetanse[];
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];

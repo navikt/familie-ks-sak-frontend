@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { lagTilbakekrevingbehandling } from '@testutils/testdata/tilbakekrevingTestdata';
-import { FagsakId } from '@typer/fagsak';
 import type { ITilbakekrevingsbehandling } from '@typer/tilbakekrevingsbehandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -22,11 +22,11 @@ describe('hentTilbakekrevingsbehandlinger', () => {
         vi.mocked(apiClient.get).mockResolvedValue(tilbakekrevingsbehandlinger);
 
         // Act
-        const result = await hentTilbakekrevingsbehandlinger(FagsakId.fra(1));
+        const result = await hentTilbakekrevingsbehandlinger(FAGSAK_ID);
 
         // Assert
         expect(apiClient.get).toHaveBeenCalledWith({
-            url: `/familie-ks-sak/api/tilbakekreving/fagsak/1`,
+            url: `/familie-ks-sak/api/tilbakekreving/fagsak/${FAGSAK_ID}`,
         });
         expect(result).toEqual(tilbakekrevingsbehandlinger);
     });
@@ -36,6 +36,6 @@ describe('hentTilbakekrevingsbehandlinger', () => {
         vi.mocked(apiClient.get).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(hentTilbakekrevingsbehandlinger(FagsakId.fra(1))).rejects.toThrow();
+        await expect(hentTilbakekrevingsbehandlinger(FAGSAK_ID)).rejects.toThrow();
     });
 });

@@ -3,9 +3,9 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { lagTilbakekrevingbehandling } from '@testutils/testdata/tilbakekrevingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import type { ITilbakekrevingsbehandling } from '@typer/tilbakekrevingsbehandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -25,13 +25,13 @@ describe('useHentTilbakekrevingsbehandlinger', () => {
         vi.mocked(hentTilbakekrevingsbehandlinger).mockResolvedValue(tilbakekrevingsbehandlinger);
 
         // Act
-        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentTilbakekrevingsbehandlinger).toHaveBeenCalledWith(1);
+        expect(hentTilbakekrevingsbehandlinger).toHaveBeenCalledWith(FAGSAK_ID);
         expect(result.current.data).toEqual(tilbakekrevingsbehandlinger);
     });
 
@@ -40,7 +40,7 @@ describe('useHentTilbakekrevingsbehandlinger', () => {
         vi.mocked(hentTilbakekrevingsbehandlinger).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act
-        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
@@ -55,15 +55,13 @@ describe('useHentTilbakekrevingsbehandlinger', () => {
         const queryClient = new QueryClient();
 
         // Act
-        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FAGSAK_ID), {
             wrapper: ({ children }) => <TestProviders queryClient={queryClient}>{children}</TestProviders>,
         });
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
         // Assert
-        const query = queryClient
-            .getQueryCache()
-            .find({ queryKey: queryKeys.tilbakekrevingsbehandlinger(FagsakId.fra(1)) });
+        const query = queryClient.getQueryCache().find({ queryKey: queryKeys.tilbakekrevingsbehandlinger(FAGSAK_ID) });
         expect(query?.meta?.[MetaKey.VIS_SYSTEMET_LASTER]).toBe(true);
     });
 });

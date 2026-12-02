@@ -25,7 +25,9 @@ function Wrapper({
     children,
 }: WrapperProps) {
     return (
-        <TestProviders initialEntries={[{ pathname: '/fagsak/1/1/vilkaarsvurdering' }]}>
+        <TestProviders
+            initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/vilkaarsvurdering` }]}
+        >
             <FagsakProvider fagsak={fagsak}>
                 <BehandlingProvider behandling={behandling}>
                     <ActionMenu open={true}>

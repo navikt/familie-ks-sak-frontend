@@ -3,6 +3,7 @@ import { BrevmottakerDialogProvider } from '@komponenter/Brevmottaker/Felles/Bre
 import { Heading } from '@navikt/ds-react';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { BrevmottakereBehandlingProvider } from '@sider/Fagsak/Behandling/BrevmottakereBehandlingContext';
+import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { BrevmottakereFagsakProvider } from '@sider/Fagsak/BrevmottakereFagsakContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
@@ -29,7 +30,7 @@ import { Behandlingsmeny } from './Behandlingsmeny';
 import { HenleggBehandlingModal } from './HenleggBehandling/HenleggBehandlingModal';
 
 interface WrapperProps extends PropsWithChildren {
-    initialEntries?: [{ pathname: string }];
+    side?: string;
     fagsak?: IMinimalFagsak;
     behandling?: IBehandling;
     brevmottakere?: BrevmottakerBehandling[];
@@ -37,15 +38,18 @@ interface WrapperProps extends PropsWithChildren {
 }
 
 function Wrapper({
-    initialEntries = [{ pathname: '/fagsak/1/1/registrer-soknad' }],
     behandling = lagBehandling({ årsak: BehandlingÅrsak.NYE_OPPLYSNINGER, steg: BehandlingSteg.VILKÅRSVURDERING }),
-    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling?.behandlingId })] }),
+    fagsak = lagFagsak({ behandlinger: [lagVisningBehandling({ behandlingId: behandling.behandlingId })] }),
+    side = 'registrer-soknad',
     brevmottakere = [],
     featureToggles = skruPåAlleToggles(),
     children,
 }: WrapperProps) {
     return (
-        <TestProviders initialEntries={initialEntries} featureToggles={featureToggles}>
+        <TestProviders
+            initialEntries={[{ pathname: `/fagsak/${fagsak.id}/${behandling.behandlingId}/${side}` }]}
+            featureToggles={featureToggles}
+        >
             <FagsakProvider fagsak={fagsak}>
                 <BrukerProvider bruker={lagPerson()}>
                     <BrevmottakereFagsakProvider>
@@ -65,8 +69,10 @@ function Wrapper({
                                 element={
                                     <BehandlingProvider behandling={behandling}>
                                         <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
-                                            <HenleggBehandlingModal />
-                                            <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                            <TotrinnskontrollProvider totrinnskontroll={null}>
+                                                <HenleggBehandlingModal />
+                                                <BrevmottakerDialogProvider>{children}</BrevmottakerDialogProvider>
+                                            </TotrinnskontrollProvider>
                                         </BrevmottakereBehandlingProvider>
                                     </BehandlingProvider>
                                 }
@@ -125,9 +131,7 @@ describe('Behandlingsmeny', () => {
     });
 
     test('skal kunne navigere til dokumentutsending', async () => {
-        const { screen, user } = render(<Behandlingsmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/1/registrer-soknad' }]} />,
-        });
+        const { screen, user } = render(<Behandlingsmeny />, { wrapper: Wrapper });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
         await user.click(meny);

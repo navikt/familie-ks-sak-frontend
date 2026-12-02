@@ -1,6 +1,7 @@
 import { byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
+import { TotrinnskontrollProvider } from '@sider/Fagsak/Behandling/TotrinnskontrollContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
@@ -33,7 +34,9 @@ function Wrapper({
     return (
         <TestProviders saksbehandler={saksbehandler}>
             <FagsakProvider fagsak={fagsak}>
-                <BehandlingProvider behandling={behandling}>{children}</BehandlingProvider>
+                <BehandlingProvider behandling={behandling}>
+                    <TotrinnskontrollProvider totrinnskontroll={null}>{children}</TotrinnskontrollProvider>
+                </BehandlingProvider>
             </FagsakProvider>
         </TestProviders>
     );

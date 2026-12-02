@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterKompetanse } from '@hooks/useOppdaterKompetanse';
 import { useSlettKompetanse } from '@hooks/useSlettKompetanse';
@@ -9,7 +10,6 @@ import { type IIsoMånedPeriode, nyIsoMånedPeriode } from '@utils/dato';
 import { useForm } from 'react-hook-form';
 
 import { BehandlingÅrsak } from '../../../../../../../typer/behandling';
-import { useBehandlingContext } from '../../../../BehandlingContext';
 
 export enum KompetanseFelt {
     BARN = 'barnIdenter',
@@ -44,8 +44,7 @@ interface Props {
 
 export const useKompetansePeriodeSkjema = ({ kompetanse, barnIKompetanse, lukkSkjema }: Props) => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const behandlingsÅrsakErOvergangsordning = behandling.årsak === BehandlingÅrsak.OVERGANGSORDNING_2024;
 
@@ -86,7 +85,6 @@ export const useKompetansePeriodeSkjema = ({ kompetanse, barnIKompetanse, lukkSk
                 erAnnenForelderOmfattetAvNorskLovgivning: kompetanse.erAnnenForelderOmfattetAvNorskLovgivning,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {
@@ -102,7 +100,6 @@ export const useKompetansePeriodeSkjema = ({ kompetanse, barnIKompetanse, lukkSk
                 kompetanseId: kompetanse.id,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             lukkSkjema();
         } catch (error) {
             setError('root', {

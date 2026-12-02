@@ -1,4 +1,8 @@
 import { Button } from '@navikt/ds-react';
+import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
+import type { DokumentutsendingFormValues } from '@sider/Fagsak/Dokumentutsending/useDokumentutsendingSkjema';
+import { DokumentutsendingFeltnavn } from '@sider/Fagsak/Dokumentutsending/useDokumentutsendingSkjema';
+import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagPerson } from '@testutils/testdata/personTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
@@ -10,11 +14,6 @@ import { Målform } from '@typer/søknad';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { useEffect } from 'react';
 import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
-
-import { BrukerProvider } from '../../../BrukerContext';
-import { FagsakProvider } from '../../../FagsakContext';
-import type { DokumentutsendingFormValues } from '../../useDokumentutsendingSkjema';
-import { DokumentutsendingFeltnavn } from '../../useDokumentutsendingSkjema';
 
 const standardDefaultValues: DokumentutsendingFormValues = {
     [DokumentutsendingFeltnavn.ÅRSAK]: '',

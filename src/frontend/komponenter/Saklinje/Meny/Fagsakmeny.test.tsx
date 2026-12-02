@@ -18,21 +18,22 @@ import { describe, expect } from 'vitest';
 import { Fagsakmeny } from './Fagsakmeny';
 
 interface WrapperProps extends PropsWithChildren {
-    initialEntries?: [{ pathname: string }];
+    side?: string;
     fagsak?: IMinimalFagsak;
     featureToggles?: FeatureToggles;
     brevmottakere?: BrevmottakerFagsak[];
 }
 
 function Wrapper({
-    initialEntries = [{ pathname: '/fagsak/1' }],
+    side,
     fagsak = lagFagsak(),
     featureToggles = skruPåAlleToggles(),
     brevmottakere = [],
     children,
 }: WrapperProps) {
+    const pathname = side ? `/fagsak/${fagsak.id}/${side}` : `/fagsak/${fagsak.id}`;
     return (
-        <TestProviders initialEntries={initialEntries} featureToggles={featureToggles}>
+        <TestProviders initialEntries={[{ pathname }]} featureToggles={featureToggles}>
             <FagsakProvider fagsak={fagsak}>
                 <BrukerProvider bruker={lagPerson()}>
                     <BrevmottakereFagsakProvider initielleBrevmottakere={brevmottakere}>
@@ -68,9 +69,7 @@ describe('Fagsakmeny', () => {
     });
 
     test('skal vise de korrekte knappene når man trykker på menyen når man ikke er på dokumentsiden', async () => {
-        const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1' }]} />,
-        });
+        const { screen, user } = render(<Fagsakmeny />, { wrapper: Wrapper });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
         await user.click(meny);
@@ -82,7 +81,7 @@ describe('Fagsakmeny', () => {
 
     test('skal vise de korrekte knappene når man trykker på menyen når man er på dokumentsiden', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]} />,
+            wrapper: props => <Wrapper {...props} side={'dokumentutsending'} />,
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -106,9 +105,7 @@ describe('Fagsakmeny', () => {
     });
 
     test('skal kunne navigere til dokumentutsending', async () => {
-        const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1' }]} />,
-        });
+        const { screen, user } = render(<Fagsakmeny />, { wrapper: Wrapper });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
         await user.click(meny);
@@ -121,7 +118,7 @@ describe('Fagsakmeny', () => {
 
     test('skal åpne brevmottakerdialog', async () => {
         const { screen, user } = render(<Fagsakmeny />, {
-            wrapper: props => <Wrapper {...props} initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]} />,
+            wrapper: props => <Wrapper {...props} side={'dokumentutsending'} />,
         });
 
         const meny = screen.getByRole('button', { name: 'Meny' });
@@ -136,11 +133,7 @@ describe('Fagsakmeny', () => {
     test('skal åpne brevmottakerdialog fra detaljer', async () => {
         const { screen, user } = render(<RegistrerteBrevmottakereFagsak />, {
             wrapper: props => (
-                <Wrapper
-                    {...props}
-                    initialEntries={[{ pathname: '/fagsak/1/dokumentutsending' }]}
-                    brevmottakere={[lagBrevmottakerFagsak()]}
-                />
+                <Wrapper {...props} side={'dokumentutsending'} brevmottakere={[lagBrevmottakerFagsak()]} />
             ),
         });
 

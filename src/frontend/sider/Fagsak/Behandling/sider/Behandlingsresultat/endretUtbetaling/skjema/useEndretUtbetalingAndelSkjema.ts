@@ -1,10 +1,10 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useOppdaterEndretUtbetalingAndel } from '@hooks/useOppdaterEndretUtbetalingAndel';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import { useForm } from 'react-hook-form';
-import { useBehandlingContext } from '../../../../BehandlingContext';
 import {
     EndretUtbetalingAndelFeltnavn,
     type EndretUtbetalingAndelFormValues,
@@ -19,8 +19,7 @@ export function useEndretUtbetalingAndelSkjema(
     lukkSkjema: () => void
 ) {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const form = useForm<EndretUtbetalingAndelFormValues>({
         values: endretUtbetalingAndelSkjemaStandardverdier(endretUtbetalingAndel, behandling),
@@ -40,7 +39,6 @@ export function useEndretUtbetalingAndelSkjema(
             .then(oppdatertBehandling => {
                 lukkSkjema();
                 queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-                settÅpenBehandling(oppdatertBehandling);
             })
             .catch(e => {
                 const message = e instanceof Error ? e.message : 'En ukjent feil oppstod.';
