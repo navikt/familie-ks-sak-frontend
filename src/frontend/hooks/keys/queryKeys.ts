@@ -102,6 +102,9 @@ export const queryKeys = {
     totrinnskontroll: (behandlingId: number) => {
         return [...behandlingQueryKey(behandlingId), 'totrinnskontroll'] as const;
     },
+    vedtak: (behandlingId: number) => {
+        return [...behandlingQueryKey(behandlingId), 'vedtak'] as const;
+    },
 
     // Vedtaksperioder
     vedtaksperioder: vedtaksperioderQueryKey,
