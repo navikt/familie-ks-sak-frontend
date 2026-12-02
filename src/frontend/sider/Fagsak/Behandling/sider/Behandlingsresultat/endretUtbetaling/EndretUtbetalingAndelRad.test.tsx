@@ -21,7 +21,6 @@ import { EndretUtbetalingAndelRad } from './EndretUtbetalingAndelRad';
 
 const barnIdent = '12345678910';
 const annetBarnIdent = '10987654321';
-const url = '/familie-ks-sak/api/endretutbetalingandel/1/10';
 
 const endretUtbetalingAndel: IRestEndretUtbetalingAndel = {
     id: 10,
@@ -38,6 +37,10 @@ const endretUtbetalingAndel: IRestEndretUtbetalingAndel = {
 };
 
 const nyAndel: IRestEndretUtbetalingAndel = { id: 10, erTilknyttetAndeler: false };
+
+function lagUrl(behandling: IBehandling) {
+    return `/familie-ks-sak/api/endretutbetalingandel/${behandling.behandlingId}/${endretUtbetalingAndel.id}`;
+}
 
 function lagTestbehandling(behandling: Partial<IBehandling> = {}) {
     return lagBehandling({
@@ -130,13 +133,17 @@ describe('EndretUtbetalingAndelRad', () => {
     test('skal sende alle valgte personer i personIdenter ved lagring', async () => {
         // Arrange
         let mottattPayload: Record<string, unknown> | undefined;
+
+        const behandling = lagTestbehandling();
+
         server.use(
-            http.put(url, async ({ request }) => {
+            http.put(lagUrl(behandling), async ({ request }) => {
                 mottattPayload = (await request.json()) as Record<string, unknown>;
                 return HttpResponse.json(byggSuksessRessurs(lagTestbehandling()));
             })
         );
-        const { screen, user } = renderRad(endretUtbetalingAndel);
+
+        const { screen, user } = renderRad(endretUtbetalingAndel, behandling);
 
         // Act
         await åpneRad(user, screen);
@@ -282,10 +289,15 @@ describe('EndretUtbetalingAndelRad', () => {
 
     test('skal vise feil fra backend om til og med dato på t.o.m-feltet', async () => {
         // Arrange
+        const behandling = lagTestbehandling();
+
         server.use(
-            http.put(url, () => HttpResponse.json(byggFunksjonellFeilRessurs('Ugyldig til og med dato for perioden')))
+            http.put(lagUrl(behandling), () =>
+                HttpResponse.json(byggFunksjonellFeilRessurs('Ugyldig til og med dato for perioden'))
+            )
         );
-        const { screen, user } = renderRad(endretUtbetalingAndel);
+
+        const { screen, user } = renderRad(endretUtbetalingAndel, behandling);
 
         // Act
         await åpneRad(user, screen);
@@ -299,8 +311,11 @@ describe('EndretUtbetalingAndelRad', () => {
 
     test('skal vise feil fra backend i varsel', async () => {
         // Arrange
-        server.use(http.put(url, () => HttpResponse.json(byggFunksjonellFeilRessurs('Noe gikk galt'))));
-        const { screen, user } = renderRad(endretUtbetalingAndel);
+        const behandling = lagTestbehandling();
+
+        server.use(http.put(lagUrl(behandling), () => HttpResponse.json(byggFunksjonellFeilRessurs('Noe gikk galt'))));
+
+        const { screen, user } = renderRad(endretUtbetalingAndel, behandling);
 
         // Act
         await åpneRad(user, screen);
@@ -329,13 +344,17 @@ describe('EndretUtbetalingAndelRad', () => {
     test('skal kalle DELETE ved fjern periode', async () => {
         // Arrange
         let slettKalt = false;
+
+        const behandling = lagTestbehandling();
+
         server.use(
-            http.delete(url, () => {
+            http.delete(lagUrl(behandling), () => {
                 slettKalt = true;
                 return HttpResponse.json(byggSuksessRessurs(lagTestbehandling()));
             })
         );
-        const { screen, user } = renderRad(endretUtbetalingAndel);
+
+        const { screen, user } = renderRad(endretUtbetalingAndel, behandling);
 
         // Act
         await åpneRad(user, screen);

@@ -8,6 +8,7 @@ import {
     BehandlingSteg,
     BehandlingStegStatus,
     BehandlingÅrsak,
+    type IBehandling,
 } from '@typer/behandling';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -24,8 +25,8 @@ vi.mock('@hooks/useBehandling', () => ({ useBehandling: useBehandlingMock }));
 vi.mock('@hooks/useSaksbehandler', () => ({ useSaksbehandler: useSaksbehandlerMock }));
 vi.mock('react-router', () => ({ useLocation: useLocationMock }));
 
-function lagPathname(href: string) {
-    return `/fagsak/123/321/${href}`;
+function lagPathname(href: string, behandling: IBehandling = defaultBehandling) {
+    return `/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/${href}`;
 }
 
 function statusForSide(sider: Kontrollside[], id: SideId) {
@@ -38,13 +39,13 @@ function renderHookWithProvider() {
     });
 }
 
-const defaultLocation = { pathname: lagPathname('vilkaarsvurdering') };
-
 const defaultBehandling = lagBehandling({
     status: BehandlingStatus.FATTER_VEDTAK,
     endretAv: 'saksbehandler@nav.no',
     årsak: BehandlingÅrsak.SØKNAD,
 });
+
+const defaultLocation = { pathname: lagPathname('vilkaarsvurdering') };
 
 const defaultSaksbehandler = lagSaksbehandler({
     rolle: BehandlerRolle.BESLUTTER,
@@ -312,33 +313,34 @@ describe('KontrollsiderProvider', () => {
         });
 
         test('markerer en nylig tillagt side som kontrollert dersom den er den åpne siden', () => {
-            useLocationMock.mockReturnValue({ pathname: lagPathname('simulering') });
-            useBehandlingMock.mockReturnValue(
-                lagBehandling({
-                    status: BehandlingStatus.FATTER_VEDTAK,
-                    endretAv: 'saksbehandler@nav.no',
-                    årsak: BehandlingÅrsak.LOVENDRING_2024,
-                    stegTilstand: [],
-                })
-            );
+            const behandling = lagBehandling({
+                status: BehandlingStatus.FATTER_VEDTAK,
+                endretAv: 'saksbehandler@nav.no',
+                årsak: BehandlingÅrsak.LOVENDRING_2024,
+                stegTilstand: [],
+            });
+
+            const oppdatertBehandling = lagBehandling({
+                status: BehandlingStatus.FATTER_VEDTAK,
+                endretAv: 'saksbehandler@nav.no',
+                årsak: BehandlingÅrsak.LOVENDRING_2024,
+                stegTilstand: [
+                    {
+                        behandlingSteg: BehandlingSteg.SIMULERING,
+                        behandlingStegStatus: BehandlingStegStatus.UTFØRT,
+                    },
+                ],
+            });
+
+            useLocationMock.mockReturnValue({ pathname: lagPathname('simulering', behandling) });
+            useBehandlingMock.mockReturnValue(behandling);
 
             const { result, rerender } = renderHookWithProvider();
 
             expect(result.current.kontrollsider.find(side => side.id === SideId.SIMULERING)).toBeUndefined();
 
-            useBehandlingMock.mockReturnValue(
-                lagBehandling({
-                    status: BehandlingStatus.FATTER_VEDTAK,
-                    endretAv: 'saksbehandler@nav.no',
-                    årsak: BehandlingÅrsak.LOVENDRING_2024,
-                    stegTilstand: [
-                        {
-                            behandlingSteg: BehandlingSteg.SIMULERING,
-                            behandlingStegStatus: BehandlingStegStatus.UTFØRT,
-                        },
-                    ],
-                })
-            );
+            useBehandlingMock.mockReturnValue(oppdatertBehandling);
+
             rerender();
 
             expect(statusForSide(result.current.kontrollsider, SideId.SIMULERING)).toBe(KontrollertStatus.KONTROLLERT);
