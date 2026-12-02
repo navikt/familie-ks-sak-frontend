@@ -233,7 +233,7 @@ export interface IBehandling {
     personerMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse[];
     årsak: BehandlingÅrsak;
     behandlingPåVent?: IBehandlingPåVent;
-    søknadMottattDato?: string;
+    søknadMottattDato?: string | null;
     endringstidspunkt?: string;
     kompetanser: IRestKompetanse[];
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];
