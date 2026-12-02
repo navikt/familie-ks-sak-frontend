@@ -1,18 +1,17 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandlingId } from '@hooks/useBehandlingId';
 import { useHttp } from '@navikt/familie-http';
 import { feil, type ISkjema, ok, useFelt, useSkjema } from '@navikt/familie-skjema';
 import { type Ressurs, RessursStatus } from '@navikt/familie-typer';
 import { useQueryClient } from '@tanstack/react-query';
 import deepEqual from 'deep-equal';
 import { createContext, type Dispatch, type PropsWithChildren, type SetStateAction, useContext, useState } from 'react';
-
 import type { IBehandling } from '../../../../../../typer/behandling';
 import type {
     IOvergangsordningAndelSkjema,
     IRestOvergangsordningAndel,
 } from '../../../../../../typer/overgangsordningAndel';
 import { dateTilIsoMånedÅrString, validerGyldigDato } from '../../../../../../utils/dato';
-import { useBehandlingContext } from '../../../BehandlingContext';
 
 interface Props extends PropsWithChildren {
     overgangsordningAndel: IRestOvergangsordningAndel;
@@ -33,11 +32,9 @@ const OvergangsordningAndelContext = createContext<OvergangsordningAndelContextV
 
 export const OvergangsordningAndelProvider = ({ overgangsordningAndel, children }: Props) => {
     const queryClient = useQueryClient();
+    const behandlingId = useBehandlingId();
 
     const { request } = useHttp();
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
-
-    const behandlingId = behandling.behandlingId;
 
     const { skjema, kanSendeSkjema, onSubmit, nullstillSkjema } = useSkjema<IOvergangsordningAndelSkjema, IBehandling>({
         felter: {
@@ -102,7 +99,6 @@ export const OvergangsordningAndelProvider = ({ overgangsordningAndel, children 
                     if (behandling.status === RessursStatus.SUKSESS) {
                         tilbakestillOgLukkOvergangsordningAndel();
                         queryClient.setQueryData(queryKeys.behandling(behandling.data), behandling.data);
-                        settÅpenBehandling(behandling.data);
                     }
                 }
             );
@@ -117,7 +113,6 @@ export const OvergangsordningAndelProvider = ({ overgangsordningAndel, children 
         }).then((behandling: Ressurs<IBehandling>) => {
             if (behandling.status === RessursStatus.SUKSESS) {
                 queryClient.setQueryData(queryKeys.behandling(behandling.data), behandling.data);
-                settÅpenBehandling(behandling.data);
             }
         });
     };

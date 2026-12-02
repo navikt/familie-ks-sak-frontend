@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsakId } from '@hooks/useFagsakId';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
@@ -15,7 +16,6 @@ import type { IRestKompetanse, IRestUtenlandskPeriodeBeløp, IRestValutakurs } f
 import { formaterIdent, slåSammenListeTilStreng } from '@utils/formatter';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useBehandlingContext } from '../../BehandlingContext';
 import KompetanseSkjema from './Eøs/Kompetanse/KompetanseSkjema';
 import { kompetanseFeilmeldingId } from './Eøs/Kompetanse/useKompetansePeriodeSkjema';
 import UtbetaltAnnetLand from './Eøs/UtbetaltAnnetLand/UtbetaltAnnetLand';
@@ -31,12 +31,11 @@ import TilkjentYtelseTidslinje from './TilkjentYtelseTidslinje';
 
 const Behandlingsresultat = () => {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const navigate = useNavigate();
 
     const fagsakId = useFagsakId();
+    const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
-    const navigate = useNavigate();
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
@@ -52,7 +51,6 @@ const Behandlingsresultat = () => {
         onSuccess: oppdatertBehandling => {
             settVisFeilmeldinger(false);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
         onError: () => settVisFeilmeldinger(true),
     });
@@ -65,7 +63,6 @@ const Behandlingsresultat = () => {
         onSuccess: oppdatertBehandling => {
             settVisFeilmeldinger(false);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
         },
         onError: () => settVisFeilmeldinger(true),
     });
@@ -77,7 +74,6 @@ const Behandlingsresultat = () => {
     } = useOppdaterBehandlingsresultat({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             if (behandling.resultat !== BehandlingResultat.AVSLÅTT) {
                 navigate(`/fagsak/${fagsakId}/${behandling.behandlingId}/simulering`);
             } else {

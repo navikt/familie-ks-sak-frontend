@@ -1,4 +1,5 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
 import { useOppdaterVilkårsvurdering } from '@hooks/useOppdaterVilkårsvurdering';
@@ -12,7 +13,6 @@ import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useBehandlingContext } from '../../BehandlingContext';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { OppdaterRegisteropplysninger } from './OppdaterRegisteropplysninger';
 import { ManglendeSvalbardmerkingVarsel } from './Varsel/ManglendeSvalbardmerkingVarsel';
@@ -21,13 +21,12 @@ import VilkårsvurderingSkjema from './VilkårsvurderingSkjema';
 
 export function Vilkårsvurdering() {
     const queryClient = useQueryClient();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
-    const { vilkårsvurdering, feiloppsummeringFeil } = useVilkårsvurderingContext();
-
-    const fagsak = useFagsak();
-    const erLesevisning = useErLesevisning();
     const navigate = useNavigate();
+    const fagsak = useFagsak();
+    const behandling = useBehandling();
+    const erLesevisning = useErLesevisning();
+
+    const { vilkårsvurdering, feiloppsummeringFeil } = useVilkårsvurderingContext();
 
     const {
         mutate: oppdaterVilkårsvurdering,
@@ -36,7 +35,6 @@ export function Vilkårsvurdering() {
     } = useOppdaterVilkårsvurdering({
         onSuccess: behandling => {
             queryClient.setQueryData(queryKeys.behandling(behandling), behandling);
-            settÅpenBehandling(behandling);
             navigate(`/fagsak/${fagsak.id}/${behandling.behandlingId}/tilkjent-ytelse`);
         },
     });
