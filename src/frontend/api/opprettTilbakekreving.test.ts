@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { opprettTilbakekreving } from '@api/opprettTilbakekreving';
-import { FagsakId } from '@typer/fagsak';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/client/apiClient', () => ({
@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe('opprettTilbakekreving', () => {
     test('skal sende forespørsel om opprettelse av tilbakekreving', async () => {
-        const payload = { fagsakId: FagsakId.fra(123) };
+        const payload = { fagsakId: FAGSAK_ID };
 
         vi.mocked(apiClient.post).mockResolvedValueOnce(undefined);
 
@@ -32,7 +32,7 @@ describe('opprettTilbakekreving', () => {
     test('skal håndtere feil', async () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
-        const payload = { fagsakId: FagsakId.fra(123) };
+        const payload = { fagsakId: FAGSAK_ID };
 
         await expect(opprettTilbakekreving(payload)).rejects.toThrow('Noe gikk galt');
     });

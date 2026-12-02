@@ -1,8 +1,8 @@
 import { opprettTilbakekreving } from '@api/opprettTilbakekreving';
 import { useOpprettTilbakekreving } from '@hooks/useOpprettTilbakekreving';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('@api/opprettTilbakekreving');
@@ -14,7 +14,6 @@ afterEach(() => {
 describe('useOpprettTilbakekreving', () => {
     test('kaller opprettTilbakekreving med riktig fagsakId', async () => {
         // Arrange
-        const fagsakId = FagsakId.fra(123);
         vi.mocked(opprettTilbakekreving).mockResolvedValue(undefined);
 
         const { result } = renderHook(() => useOpprettTilbakekreving(), {
@@ -22,17 +21,16 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(opprettTilbakekreving).toHaveBeenCalledWith({ fagsakId });
+        expect(opprettTilbakekreving).toHaveBeenCalledWith({ fagsakId: FAGSAK_ID });
         expect(result.current.data).toEqual(undefined);
     });
 
     test('skal kalle onSuccess-callback ved vellykket mutasjon', async () => {
         // Arrange
-        const fagsakId = FagsakId.fra(123);
         const onSuccess = vi.fn();
         vi.mocked(opprettTilbakekreving).mockResolvedValue(undefined);
 
@@ -41,16 +39,15 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(onSuccess).toHaveBeenCalledWith(undefined, { fagsakId }, undefined, expect.any(Object));
+        expect(onSuccess).toHaveBeenCalledWith(undefined, { fagsakId: FAGSAK_ID }, undefined, expect.any(Object));
     });
 
     test('skal sette isError dersom opprettTilbakekreving feiler', async () => {
         // Arrange
-        const fagsakId = FagsakId.fra(123);
         const feilmelding = new Error('Noe gikk galt');
         vi.mocked(opprettTilbakekreving).mockRejectedValueOnce(feilmelding);
 
@@ -59,7 +56,7 @@ describe('useOpprettTilbakekreving', () => {
         });
 
         // Act
-        result.current.mutate({ fagsakId });
+        result.current.mutate({ fagsakId: FAGSAK_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));
