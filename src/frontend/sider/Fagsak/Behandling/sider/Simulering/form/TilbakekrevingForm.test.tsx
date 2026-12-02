@@ -1,7 +1,7 @@
 import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { SimuleringContainer } from '@sider/Fagsak/Behandling/sider/Simulering/SimuleringContainer';
-import { VedtakBehandlingProvider } from '@sider/Fagsak/Behandling/VedtakBehandlingContext';
+import { VedtakProvider } from '@sider/Fagsak/Behandling/VedtakContext';
 import { BrukerProvider } from '@sider/Fagsak/BrukerContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
 import { server } from '@testutils/mocks/node';
@@ -42,7 +42,7 @@ function renderTilbakekrevingsskjema() {
                     <FagsakProvider fagsak={lagFagsak()}>
                         <BrukerProvider bruker={lagPerson()}>
                             <BehandlingProvider behandling={lagBehandling()}>
-                                <VedtakBehandlingProvider vedtak={lagVedtak()}>{children}</VedtakBehandlingProvider>
+                                <VedtakProvider vedtak={lagVedtak()}>{children}</VedtakProvider>
                             </BehandlingProvider>
                         </BrukerProvider>
                     </FagsakProvider>

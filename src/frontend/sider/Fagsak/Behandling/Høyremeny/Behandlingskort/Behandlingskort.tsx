@@ -1,6 +1,6 @@
 import { BodyShort, Box, Heading, HStack, VStack } from '@navikt/ds-react';
 import { TextDangerSubtle, TextInfoSubtle, TextNeutral, TextSuccessSubtle } from '@navikt/ds-tokens/dist/tokens';
-import { useVedtakBehandling } from '@sider/Fagsak/Behandling/VedtakBehandlingContext';
+import { useVedtak } from '@sider/Fagsak/Behandling/VedtakContext';
 import { useBehandling } from '../../../../../hooks/useBehandling';
 import { useFagsak } from '../../../../../hooks/useFagsak';
 import {
@@ -62,7 +62,7 @@ function hentResultatfargeTekst(behandlingResultat: BehandlingResultat) {
 export function Behandlingskort() {
     const fagsak = useFagsak();
     const behandling = useBehandling();
-    const vedtak = useVedtakBehandling();
+    const vedtak = useVedtak();
 
     const behandlinger = fagsak.behandlinger;
     const antallBehandlinger = behandlinger.length;
