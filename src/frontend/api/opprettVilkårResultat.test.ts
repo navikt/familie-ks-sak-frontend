@@ -1,7 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { opprettVilkårResultat } from '@api/opprettVilkårResultat';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { VilkårType } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -15,12 +14,13 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
 const payload = { personIdent: '12345678910', vilkårType: VilkårType.BARNEHAGEPLASS };
 
 describe('opprettVilkårResultat', () => {
     test('skal sende POST-forespørsel med riktig URL og data', async () => {
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
+
         vi.mocked(apiClient.post).mockResolvedValueOnce(behandling);
 
         const svar = await opprettVilkårResultat(behandlingId, payload);
@@ -36,6 +36,6 @@ describe('opprettVilkårResultat', () => {
     test('skal kaste videre feilen dersom apiClient.post feiler', async () => {
         vi.mocked(apiClient.post).mockRejectedValueOnce(new Error('Noe gikk galt'));
 
-        await expect(opprettVilkårResultat(behandlingId, payload)).rejects.toThrow('Noe gikk galt');
+        await expect(opprettVilkårResultat(BEHANDLING_ID, payload)).rejects.toThrow('Noe gikk galt');
     });
 });

@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { opprettOvergangsordningAndel } from './opprettOvergangsordningAndel';
@@ -13,12 +12,10 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('opprettOvergangsordningAndel', () => {
     test('kaller POST med riktig URL, og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.post).mockResolvedValue(behandling);
 
         // Act
@@ -37,6 +34,6 @@ describe('opprettOvergangsordningAndel', () => {
         vi.mocked(apiClient.post).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(opprettOvergangsordningAndel(behandlingId)).rejects.toThrow();
+        await expect(opprettOvergangsordningAndel(BEHANDLING_ID)).rejects.toThrow();
     });
 });

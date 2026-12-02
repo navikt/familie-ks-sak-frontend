@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { hentBehandling } from './hentBehandling';
@@ -13,8 +12,8 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(1);
-const behandling = lagBehandling({ behandlingId });
+const behandling = lagBehandling();
+const behandlingId = behandling.behandlingId;
 
 describe('hentBehandling', () => {
     test('kaller GET med riktig URL, og får forventet resultat', async () => {

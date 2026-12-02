@@ -1,6 +1,6 @@
 import { apiClient } from '@api/client/apiClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId, SettPåVentÅrsak } from '@typer/behandling';
+import { SettPåVentÅrsak } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { type SettPåVentPayload, settPåVent } from './settPåVent';
@@ -13,8 +13,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('settPåVent', () => {
     const payload: SettPåVentPayload = {
         frist: '2025-10-10',
@@ -23,7 +21,7 @@ describe('settPåVent', () => {
 
     test('kaller POST mot sett-på-vent-endepunktet når behandlingen ikke allerede er på vent', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockResolvedValue(behandling);
 
         // Act
@@ -40,7 +38,7 @@ describe('settPåVent', () => {
 
     test('kaller PUT mot oppdater-endepunktet når behandlingen allerede er på vent', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockResolvedValue(behandling);
 
         // Act
@@ -57,7 +55,7 @@ describe('settPåVent', () => {
 
     test('kaster feil når apiClient feiler ved POST', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & Assert
@@ -66,7 +64,7 @@ describe('settPåVent', () => {
 
     test('kaster feil når apiClient feiler ved PUT', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.request).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & Assert
