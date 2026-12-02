@@ -71,7 +71,7 @@ export function Vilkårsvurdering() {
             steg={BehandlingSteg.VILKÅRSVURDERING}
         >
             <OppdaterRegisteropplysninger />
-            {!erProd() && <FyllUtVilkårsvurderingITestmiljøKnapp behandlingId={behandling.behandlingId} />}
+            {!erProd() && <FyllUtVilkårsvurderingITestmiljøKnapp />}
             <VilkårsvurderingSkjema />
             {uregistrerteBarn.length > 0 && (
                 <InfoCard data-color="info">
