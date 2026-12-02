@@ -1,4 +1,4 @@
-import { renderMedSkjema } from '@sider/Fagsak/Dokumentutsending/skjema/testutils/renderMedSkjema';
+import { renderMedSkjema } from '@testutils/renderMedSkjema';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { FagsakStatus } from '@typer/fagsak';
 import { Målform } from '@typer/søknad';

@@ -1,8 +1,10 @@
 import type { NoBrand } from '@typer/brand';
 import { FagsakId, FagsakStatus, type IMinimalFagsak } from '@typer/fagsak';
 
+export const FAGSAK_ID = FagsakId.fra(1);
+
 export function lagFagsak(fagsak: Partial<NoBrand<IMinimalFagsak>> = {}): IMinimalFagsak {
-    const { id = 1, ...resten } = fagsak;
+    const { id = FAGSAK_ID, ...resten } = fagsak;
     return {
         opprettetTidspunkt: 'string',
         saksnummer: '1234',

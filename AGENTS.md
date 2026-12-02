@@ -55,7 +55,7 @@ src/frontend/
   sider/                           # Feature pages by domain (Fagsak/Behandling/..., Dokumenter, Oppgavebenk, ...)
   typer/                           # Domain types/enums, one file per domain (hand-written, no codegen/OpenAPI client)
   utils/                           # Pure helper functions (formatter, validators, dato/)
-  testutils/                       # testrender.tsx (custom render + providers), mocks/ (msw), testdata/ (lagX() factories)
+  testutils/                       # testrender.tsx (custom render + providers), renderX.tsx (shared render helpers), mocks/ (msw), testdata/ (lagX() factories)
   ikoner/                          # SVG icon components
   public/                          # Static assets (favicon)
   App.tsx                          # QueryClient + context providers + RouterProvider
@@ -135,6 +135,10 @@ the "Legacy" column exists in older files and is being phased out — do not ext
 - API mocking uses **msw** with `onUnhandledRequest: 'error'` — any unmocked HTTP call fails the test.
   Add/override handlers in `testutils/mocks/handlers/`.
 - Test data comes from `lagX()` factory functions in `testutils/testdata/` (e.g. `lagBehandling({ ... })`).
+  Default IDs are exported as `FAGSAK_ID` / `BEHANDLING_ID` — use them instead of hardcoding IDs.
+- `@testutils` may only be imported from `*.test.ts(x)` and `src/frontend/testutils/` — enforced by Biome's
+  `noRestrictedImports` (override in `biome.jsonc`). Shared test helpers (e.g. `renderX` wrappers) therefore
+  belong in `src/frontend/testutils/`, not in local folders next to the feature.
 - Style: Norwegian `describe('<navn>')` / `test('skal ...')`, role-based queries
   (`getByRole('button', { name: '...' })`), interactions via `await user.click(...)`.
 
