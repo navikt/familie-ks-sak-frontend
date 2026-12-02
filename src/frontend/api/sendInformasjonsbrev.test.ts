@@ -1,7 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { sendInformasjonsbrev } from '@api/sendInformasjonsbrev';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import type { IManueltBrevRequestPåFagsak } from '@typer/dokument';
-import { FagsakId } from '@typer/fagsak';
 import { Målform } from '@typer/søknad';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -31,11 +31,11 @@ describe('sendInformasjonsbrev', () => {
 
         vi.mocked(apiClient.post).mockResolvedValueOnce(undefined);
 
-        await sendInformasjonsbrev(FagsakId.fra(1), payload);
+        await sendInformasjonsbrev(FAGSAK_ID, payload);
 
         expect(apiClient.post).toHaveBeenCalledTimes(1);
         expect(apiClient.post).toHaveBeenCalledWith({
-            url: '/familie-ks-sak/api/brev/fagsak/1/send-brev',
+            url: `/familie-ks-sak/api/brev/fagsak/${FAGSAK_ID}/send-brev`,
             data: payload,
         });
     });
@@ -53,6 +53,6 @@ describe('sendInformasjonsbrev', () => {
             manuelleBrevmottakere: [],
         };
 
-        await expect(sendInformasjonsbrev(FagsakId.fra(1), payload)).rejects.toThrow('Noe gikk galt');
+        await expect(sendInformasjonsbrev(FAGSAK_ID, payload)).rejects.toThrow('Noe gikk galt');
     });
 });

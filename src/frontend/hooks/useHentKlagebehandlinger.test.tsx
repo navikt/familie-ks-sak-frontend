@@ -3,9 +3,9 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { lagKlagebehandling } from '@testutils/testdata/klageTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import type { IKlagebehandling } from '@typer/klage';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -25,13 +25,13 @@ describe('useHentKlagebehandlinger', () => {
         vi.mocked(hentKlagebehandlinger).mockResolvedValue(klagebehandlinger);
 
         // Act
-        const { result } = renderHook(() => useHentKlagebehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentKlagebehandlinger(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentKlagebehandlinger).toHaveBeenCalledWith(1);
+        expect(hentKlagebehandlinger).toHaveBeenCalledWith(FAGSAK_ID);
         expect(result.current.data).toEqual(klagebehandlinger);
     });
 
@@ -40,7 +40,7 @@ describe('useHentKlagebehandlinger', () => {
         vi.mocked(hentKlagebehandlinger).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act
-        const { result } = renderHook(() => useHentKlagebehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentKlagebehandlinger(FAGSAK_ID), {
             wrapper: TestProviders,
         });
 
@@ -55,13 +55,13 @@ describe('useHentKlagebehandlinger', () => {
         const queryClient = new QueryClient();
 
         // Act
-        const { result } = renderHook(() => useHentKlagebehandlinger(FagsakId.fra(1)), {
+        const { result } = renderHook(() => useHentKlagebehandlinger(FAGSAK_ID), {
             wrapper: ({ children }) => <TestProviders queryClient={queryClient}>{children}</TestProviders>,
         });
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
         // Assert
-        const query = queryClient.getQueryCache().find({ queryKey: queryKeys.klagebehandlinger(FagsakId.fra(1)) });
+        const query = queryClient.getQueryCache().find({ queryKey: queryKeys.klagebehandlinger(FAGSAK_ID) });
         expect(query?.meta?.[MetaKey.VIS_SYSTEMET_LASTER]).toBe(true);
     });
 });

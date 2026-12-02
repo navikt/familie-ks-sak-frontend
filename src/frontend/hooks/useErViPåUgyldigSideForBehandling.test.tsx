@@ -18,7 +18,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/registrer-soknad'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/registrer-soknad`),
         });
 
         expect(result.current).toBe(true);
@@ -28,7 +28,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vedtak'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`),
         });
 
         expect(result.current).toBe(true);
@@ -38,7 +38,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/finnes-ikke'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/finnes-ikke`),
         });
 
         expect(result.current).toBe(true);
@@ -48,7 +48,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.REGISTRERE_PERSONGRUNNLAG });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vilkaarsvurdering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`),
         });
 
         expect(result.current).toBe(true);
@@ -61,7 +61,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vilkaarsvurdering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`),
         });
 
         expect(result.current).toBe(true);
@@ -71,7 +71,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vilkaarsvurdering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering`),
         });
 
         expect(result.current).toBe(false);
@@ -81,7 +81,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/registrer-soknad'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/registrer-soknad`),
         });
 
         expect(result.current).toBe(false);
@@ -91,7 +91,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}`),
         });
 
         expect(result.current).toBe(true);
@@ -101,7 +101,9 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vilkaarsvurdering/underside'),
+            wrapper: lagWrapper(
+                `/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vilkaarsvurdering/underside`
+            ),
         });
 
         expect(result.current).toBe(true);
@@ -111,7 +113,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.VILKÅRSVURDERING });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/old/vilkaarsvurdering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/old/vilkaarsvurdering`),
         });
 
         expect(result.current).toBe(true);
@@ -121,7 +123,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         const behandling = lagBehandling({ steg: BehandlingSteg.BESLUTTE_VEDTAK });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vedtak'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`),
         });
 
         expect(result.current).toBe(false);
@@ -134,7 +136,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/vedtak'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/vedtak`),
         });
 
         expect(result.current).toBe(true);
@@ -147,7 +149,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/simulering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`),
         });
 
         expect(result.current).toBe(false);
@@ -161,7 +163,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/simulering'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/simulering`),
         });
 
         expect(result.current).toBe(true);
@@ -175,7 +177,7 @@ describe('useErViPåUgyldigSideForBehandling', () => {
         });
 
         const { result } = renderHook(() => useErViPåUgyldigSideForBehandling(behandling), {
-            wrapper: lagWrapper('/fagsak/1/1/tilkjent-ytelse'),
+            wrapper: lagWrapper(`/fagsak/${behandling.fagsakId}/${behandling.behandlingId}/tilkjent-ytelse`),
         });
 
         expect(result.current).toBe(false);
