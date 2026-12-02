@@ -1,9 +1,9 @@
+import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useOpprettManueltBrevPdf } from '@hooks/useOpprettManueltBrevPdf';
 import { BrevmottakerListe } from '@komponenter/Brevmottaker/Felles/BrevmottakerListe';
 import { FileTextIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import { Button, Dialog, ErrorMessage, Fieldset, Heading, HStack, Label, Loader, VStack } from '@navikt/ds-react';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { AntallUkerSvarfristField } from './AntallUkerSvarfristField';
@@ -30,7 +30,7 @@ interface IProps {
 }
 
 export const Brevskjema = ({ onSubmitSuccess }: IProps) => {
-    const { behandling } = useBehandlingContext();
+    const behandling = useBehandling();
     const erLesevisning = useErLesevisning();
 
     const {

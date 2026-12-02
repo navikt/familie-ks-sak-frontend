@@ -1,5 +1,5 @@
+import { useBehandling } from '@hooks/useBehandling';
 import { Valideringsstatus } from '@navikt/familie-skjema';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import type { IGrunnlagPerson } from '@typer/person';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
@@ -28,7 +28,7 @@ export const hentMottakersMålform = (personer: IGrunnlagPerson[], mottakerIdent
     );
 
 export function useMottakersMålform(): Målform {
-    const { behandling } = useBehandlingContext();
+    const behandling = useBehandling();
     const { watch } = useFormContext<BrevModulFormValues>();
     const mottakerIdent = watch(BrevmodulFeltnavn.MOTTAKER_IDENT);
     return hentMottakersMålform(behandling.personer, mottakerIdent);

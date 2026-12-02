@@ -1,10 +1,10 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
+import { useBehandling } from '@hooks/useBehandling';
 import { useBruker } from '@hooks/useBruker';
 import { useConfirmBrowserRefresh } from '@hooks/useConfirmBrowserRefresh';
 import { useFagsak } from '@hooks/useFagsak';
 import { useOnFormSubmitSuccessful } from '@hooks/useOnFormSubmitSuccessful';
 import { useRegistrerSøknad } from '@hooks/useRegistrerSøknad';
-import { useBehandlingContext } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { useValgbareBarn } from '@sider/Fagsak/Behandling/sider/RegistrerSøknad/form/useValgbareBarn';
 import { useQueryClient } from '@tanstack/react-query';
 import type { IBarnMedOpplysninger, Målform } from '@typer/søknad';
@@ -32,13 +32,12 @@ export interface TransformedRegistrerSøknadFormValues {
 
 export function useRegistrerSøknadForm() {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     const id = useId();
     const fagsak = useFagsak();
     const bruker = useBruker();
-    const navigate = useNavigate();
-
-    const { behandling, settÅpenBehandling } = useBehandlingContext();
+    const behandling = useBehandling();
 
     const { mutateAsync: registrerSøknad } = useRegistrerSøknad();
 
@@ -91,7 +90,6 @@ export function useRegistrerSøknadForm() {
                 bekreftEndringerViaFrontend: false,
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
-            settÅpenBehandling(oppdatertBehandling);
             navigate(`/fagsak/${fagsak.id}/${oppdatertBehandling.behandlingId}/vilkaarsvurdering`);
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : 'En ukjent feil oppstod.';

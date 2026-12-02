@@ -1,23 +1,12 @@
+import { ApiFeil, RessursStatus } from '@api/client/apiClient';
+import { useHentBehandling } from '@hooks/useHentBehandling';
 import { useHentBrevmottakere } from '@hooks/useHentBrevmottakere';
 import { useHentTotrinnskontroll } from '@hooks/useHentTotrinnskontroll';
-import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { Behandlingslinje } from '@komponenter/Saklinje/Behandlingslinje';
 import { HenleggBehandlingModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingModal';
 import { HenleggBehandlingVeivalgModal } from '@komponenter/Saklinje/Meny/HenleggBehandling/HenleggBehandlingVeivalgModal';
 import { Box, GlobalAlert, HStack, Loader, VStack } from '@navikt/ds-react';
-import { useHttp } from '@navikt/familie-http';
-import {
-    byggFeiletRessurs,
-    byggSuksessRessurs,
-    byggTomRessurs,
-    type Ressurs,
-    RessursStatus,
-} from '@navikt/familie-typer';
 import { KontrollsiderProvider } from '@sider/Fagsak/Behandling/KontrollsiderContext';
-import type { IBehandling } from '@typer/behandling';
-import { obfuskerBehandling } from '@utils/obfuskerData';
-import type { AxiosError } from 'axios';
-import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 
 import Styles from './Behandling.module.css';
@@ -34,12 +23,12 @@ interface Props {
     behandlingId: number;
 }
 
-export function BehandlingMedUseHttp({ behandlingId }: Props) {
-    const { request } = useHttp();
-
-    const skalObfuskereData = useSkalObfuskereData();
-
-    const [behandlingRessurs, settBehandlingRessurs] = useState<Ressurs<IBehandling>>(byggTomRessurs());
+export function BehandlingInnhold({ behandlingId }: Props) {
+    const {
+        data: behandling,
+        isPending: behandlingIsPending,
+        error: behandlingError,
+    } = useHentBehandling(behandlingId);
 
     const {
         data: brevmottakere,
@@ -53,29 +42,7 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         error: totrinnskontrollError,
     } = useHentTotrinnskontroll(behandlingId);
 
-    useEffect(() => {
-        settBehandlingRessurs(byggTomRessurs());
-        request<void, IBehandling>({
-            method: 'GET',
-            url: `/familie-ks-sak/api/behandlinger/${behandlingId}`,
-            påvirkerSystemLaster: true,
-        })
-            .then(response => {
-                if (skalObfuskereData && response.status === RessursStatus.SUKSESS) {
-                    obfuskerBehandling(response.data);
-                }
-                settBehandlingRessurs(response);
-            })
-            .catch((_error: AxiosError) => {
-                settBehandlingRessurs(byggFeiletRessurs('Ukjent ved innhenting av behandling'));
-            });
-    }, [behandlingId]);
-
-    if (behandlingRessurs.status === RessursStatus.IKKE_HENTET) {
-        return <div />;
-    }
-
-    if (behandlingRessurs.status === RessursStatus.HENTER || brevmottakereIsPending || totrinnskontrollIsPending) {
+    if (behandlingIsPending || brevmottakereIsPending || totrinnskontrollIsPending) {
         return (
             <HStack gap={'space-16'} margin={'space-16'}>
                 <Loader size={'small'} />
@@ -84,51 +51,35 @@ export function BehandlingMedUseHttp({ behandlingId }: Props) {
         );
     }
 
-    if (behandlingRessurs.status === RessursStatus.IKKE_TILGANG) {
-        return (
-            <GlobalAlert status={'warning'}>
-                <GlobalAlert.Header>
-                    <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
-                </GlobalAlert.Header>
-            </GlobalAlert>
-        );
-    }
+    if (behandlingError || brevmottakereError || totrinnskontrollError) {
+        const error = behandlingError ?? brevmottakereError ?? totrinnskontrollError;
 
-    if (
-        behandlingRessurs.status === RessursStatus.FEILET ||
-        behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL ||
-        brevmottakereError ||
-        totrinnskontrollError
-    ) {
-        const feilmelding =
-            behandlingRessurs.status === RessursStatus.FEILET ||
-            behandlingRessurs.status === RessursStatus.FUNKSJONELL_FEIL
-                ? behandlingRessurs.frontendFeilmelding
-                : (brevmottakereError ?? totrinnskontrollError)?.message;
+        if (error instanceof ApiFeil && error.ressursStatus === RessursStatus.IKKE_TILGANG) {
+            return (
+                <Box margin={'space-8'}>
+                    <GlobalAlert status={'warning'}>
+                        <GlobalAlert.Header>
+                            <GlobalAlert.Title>Du har ikke tilgang til å se denne behandlingen.</GlobalAlert.Title>
+                        </GlobalAlert.Header>
+                    </GlobalAlert>
+                </Box>
+            );
+        }
 
         return (
-            <GlobalAlert status={'error'}>
-                <GlobalAlert.Header>
-                    <GlobalAlert.Title>Feil oppstod ved innlasting av behandling</GlobalAlert.Title>
-                </GlobalAlert.Header>
-                <GlobalAlert.Content>{feilmelding}</GlobalAlert.Content>
-            </GlobalAlert>
+            <Box margin={'space-8'}>
+                <GlobalAlert status={'error'}>
+                    <GlobalAlert.Header>
+                        <GlobalAlert.Title>Feil oppstod ved innlasting av behandling</GlobalAlert.Title>
+                    </GlobalAlert.Header>
+                    <GlobalAlert.Content>{error?.message}</GlobalAlert.Content>
+                </GlobalAlert>
+            </Box>
         );
     }
-
-    const behandling = behandlingRessurs.data;
 
     return (
-        <BehandlingProvider
-            key={behandling.behandlingId}
-            behandling={behandling}
-            settBehandling={behandling => {
-                if (skalObfuskereData) {
-                    obfuskerBehandling(behandling);
-                }
-                settBehandlingRessurs(byggSuksessRessurs(behandling));
-            }}
-        >
+        <BehandlingProvider key={behandling.behandlingId} behandling={behandling}>
             <BrevmottakereBehandlingProvider brevmottakere={brevmottakere}>
                 <TotrinnskontrollProvider totrinnskontroll={totrinnskontroll}>
                     <KontrollsiderProvider>
