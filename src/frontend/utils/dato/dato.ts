@@ -84,9 +84,9 @@ export const isoStringTilDate = (isoDatoString: IsoDatoString | IsoMånedString)
 };
 
 export const isoStringTilDateEllerUndefinedHvisUgyldigDato = (
-    isoDatoString: IsoDatoString | IsoMånedString | undefined
+    isoDatoString: IsoDatoString | IsoMånedString | undefined | null
 ): Date | undefined => {
-    if (isoDatoString === undefined) return undefined;
+    if (!isoDatoString) return undefined;
     const dato = parseISO(isoDatoString);
 
     return isValid(dato) ? dato : undefined;

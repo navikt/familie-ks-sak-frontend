@@ -83,7 +83,10 @@ describe('endretUtbetalingAndelSkjemaStandardverdier', () => {
     });
 
     test('skal gi null for søknadstidspunkt når verken andelen eller behandlingen har dato', () => {
-        const verdier = endretUtbetalingAndelSkjemaStandardverdier({ id: 1 }, lagBehandling());
+        const verdier = endretUtbetalingAndelSkjemaStandardverdier(
+            { id: 1 },
+            lagBehandling({ søknadMottattDato: null })
+        );
         expect(verdier[EndretUtbetalingAndelFeltnavn.SØKNADSTIDSPUNKT]).toBeNull();
     });
 });
