@@ -1,5 +1,6 @@
+import { lagVisningBehandling } from '../testutils/testdata/behandlingTestdata';
 import { KlageTestdata } from '../testutils/testdata/klageTestdata';
-import { BehandlingId, BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
+import { BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
 import { BehandlingKategori } from './behandlingstema';
 import {
     finnVisningstekstForJournalføringsbehandlingsårsak,
@@ -7,8 +8,6 @@ import {
     opprettJournalføringsbehandlingFraKontantstøttebehandling,
 } from './journalføringsbehandling';
 import { Klagebehandlingstype, KlageStatus, KlageÅrsak } from './klage';
-
-const behandlingId = BehandlingId.fra(123);
 
 describe('Journalføringsbehandling', () => {
     describe('FinnVisningstekstForJournalføringsbehandlingsårsak', () => {
@@ -72,15 +71,7 @@ describe('Journalføringsbehandling', () => {
 
         test('skal opprette journalføringsbehandling fra kontantstøttebehandling hvor behandlingsiden er et number', () => {
             // Arrange
-            const kontantstøttebehandling = {
-                aktiv: true,
-                behandlingId,
-                opprettetTidspunkt: '2015-03-06',
-                aktivertTidspunkt: '2015-03-06',
-                status: BehandlingStatus.UTREDES,
-                type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-                kategori: BehandlingKategori.NASJONAL,
-            };
+            const kontantstøttebehandling = lagVisningBehandling();
 
             // Act
             const journalføringsbehandling =

@@ -7,15 +7,13 @@ import { server } from '@testutils/mocks/node';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { BehandlingId, BehandlingStatus, type IBehandling } from '@typer/behandling';
+import { BehandlingStatus, type IBehandling } from '@typer/behandling';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
 import { describe, expect, test } from 'vitest';
 
 import { EndringstidspunktDialog } from './EndringstidspunktDialog';
 import { EndringstidspunktDialogProvider } from './EndringstidspunktDialogContext';
-
-const behandlingId = BehandlingId.fra(1);
 
 interface Props extends PropsWithChildren {
     behandling?: IBehandling;
@@ -117,8 +115,8 @@ describe('EndringstidspunktDialog', () => {
     });
 
     test('lukker ikke dialogen mens skjemaet sendes inn', async () => {
-        const behandling = lagBehandling({ behandlingId, endringstidspunkt: undefined });
-        const oppdatertBehandling = lagBehandling({ behandlingId, endringstidspunkt: '2024-01-15' });
+        const behandling = lagBehandling({ endringstidspunkt: undefined });
+        const oppdatertBehandling = lagBehandling({ endringstidspunkt: '2024-01-15' });
 
         let fullførForespørsel: () => void = () => {};
         const forespørselFullført = new Promise<void>(resolve => {
@@ -163,8 +161,8 @@ describe('EndringstidspunktDialog', () => {
     });
 
     test('oppdaterer endringstidspunkt og lukker dialogen ved vellykket innsending', async () => {
-        const behandling = lagBehandling({ behandlingId, endringstidspunkt: undefined });
-        const oppdatertBehandling = lagBehandling({ behandlingId, endringstidspunkt: '2024-01-15' });
+        const behandling = lagBehandling({ endringstidspunkt: undefined });
+        const oppdatertBehandling = lagBehandling({ endringstidspunkt: '2024-01-15' });
 
         server.use(
             http.put('/familie-ks-sak/api/vedtaksperioder/endringstidspunkt', () =>
@@ -186,7 +184,7 @@ describe('EndringstidspunktDialog', () => {
     });
 
     test('viser feilmelding fra api og lar dialogen stå åpen ved feilet innsending', async () => {
-        const behandling = lagBehandling({ behandlingId, endringstidspunkt: undefined });
+        const behandling = lagBehandling({ endringstidspunkt: undefined });
 
         server.use(http.put('/familie-ks-sak/api/vedtaksperioder/endringstidspunkt', () => HttpResponse.error()));
 

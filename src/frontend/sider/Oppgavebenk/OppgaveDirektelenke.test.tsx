@@ -3,7 +3,6 @@ import { server } from '@testutils/mocks/node';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagOppgave } from '@testutils/testdata/oppgaveTestdata';
 import { render, TestProviders } from '@testutils/testrender';
-import { FagsakId } from '@typer/fagsak';
 import { IdentGruppe, type IOppgaveIdent } from '@typer/oppgave';
 import { Adressebeskyttelsegradering } from '@typer/person';
 import { HttpResponse, http } from 'msw';
@@ -128,18 +127,17 @@ describe('OppgaveDirektelenke', () => {
     test.each(['BEH_SAK', 'GOD_VED', 'BEH_UND_VED', 'VURD_LIVS', 'FREM'])(
         'skal navigere til saksoversikten for fagsaken til personen for %s-oppgave',
         async oppgavetype => {
-            server.use(
-                http.post(HENT_FAGSAK_URL, () =>
-                    HttpResponse.json(byggSuksessRessurs(lagFagsak({ id: FagsakId.fra(42) })))
-                )
-            );
+            const fagsak = lagFagsak();
+
+            server.use(http.post(HENT_FAGSAK_URL, () => HttpResponse.json(byggSuksessRessurs(fagsak))));
+
             const { screen, user } = render(<OppgaveDirektelenke oppgave={lagOppgave({ identer, oppgavetype })} />, {
                 wrapper: Wrapper,
             });
 
             await user.click(screen.getByRole('button', { name: 'Gå til fagsak' }));
 
-            expect(await screen.findByText('Saksoversikt for fagsak 42')).toBeInTheDocument();
+            expect(await screen.findByText(`Saksoversikt for fagsak ${fagsak.id}`)).toBeInTheDocument();
         }
     );
 
