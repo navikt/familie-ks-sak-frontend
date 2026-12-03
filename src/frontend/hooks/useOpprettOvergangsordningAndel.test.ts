@@ -1,8 +1,7 @@
 import { opprettOvergangsordningAndel } from '@api/opprettOvergangsordningAndel';
 import { renderHook, waitFor } from '@testing-library/react';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useOpprettOvergangsordningAndel } from './useOpprettOvergangsordningAndel';
@@ -13,13 +12,12 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-const parameters = { behandlingId };
-
 describe('useOpprettOvergangsordningAndel', () => {
     test('kaller opprettOvergangsordningAndel med riktig behandlingId', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const parameters = { behandlingId: behandling.behandlingId };
+
         vi.mocked(opprettOvergangsordningAndel).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOpprettOvergangsordningAndel(), {
@@ -37,8 +35,11 @@ describe('useOpprettOvergangsordningAndel', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const parameters = { behandlingId: behandling.behandlingId };
+
         const onSuccess = vi.fn();
+
         vi.mocked(opprettOvergangsordningAndel).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOpprettOvergangsordningAndel({ onSuccess }), {
@@ -56,6 +57,8 @@ describe('useOpprettOvergangsordningAndel', () => {
 
     test('Skal håndtere feil', async () => {
         // Arrange
+        const parameters = { behandlingId: BEHANDLING_ID };
+
         vi.mocked(opprettOvergangsordningAndel).mockRejectedValue(new Error('Noe gikk galt'));
 
         const { result } = renderHook(() => useOpprettOvergangsordningAndel(), {

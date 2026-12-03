@@ -1,9 +1,8 @@
 import { oppdaterAnnenVurdering } from '@api/oppdaterAnnenVurdering';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { Resultat } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -15,23 +14,22 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId, resultat: Resultat.OPPFYLT });
+const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId: BEHANDLING_ID, resultat: Resultat.OPPFYLT });
 
 describe('useOppdaterAnnenVurdering', () => {
     test('kaller oppdaterAnnenVurdering med behandlingId og payload', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(oppdaterAnnenVurdering).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOppdaterAnnenVurdering(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId, annenVurdering });
+        result.current.mutate({ behandlingId: behandling.behandlingId, annenVurdering });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(oppdaterAnnenVurdering).toHaveBeenCalledWith(behandlingId, annenVurdering);
+        expect(oppdaterAnnenVurdering).toHaveBeenCalledWith(behandling.behandlingId, annenVurdering);
         expect(result.current.data).toEqual(behandling);
     });
 
@@ -42,7 +40,7 @@ describe('useOppdaterAnnenVurdering', () => {
         const { result } = renderHook(() => useOppdaterAnnenVurdering(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId, annenVurdering });
+        result.current.mutate({ behandlingId: BEHANDLING_ID, annenVurdering });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

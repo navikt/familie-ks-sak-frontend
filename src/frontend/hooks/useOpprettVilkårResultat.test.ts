@@ -1,8 +1,7 @@
 import { opprettVilkårResultat } from '@api/opprettVilkårResultat';
 import { renderHook, waitFor } from '@testing-library/react';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { VilkårType } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -14,22 +13,24 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('useOpprettVilkårResultat', () => {
     test('kaller opprettVilkårResultat med behandlingId og payload', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(opprettVilkårResultat).mockResolvedValue(behandling);
 
         const { result } = renderHook(() => useOpprettVilkårResultat(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId, personIdent: '12345678910', vilkårType: VilkårType.BARNEHAGEPLASS });
+        result.current.mutate({
+            behandlingId: behandling.behandlingId,
+            personIdent: '12345678910',
+            vilkårType: VilkårType.BARNEHAGEPLASS,
+        });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(opprettVilkårResultat).toHaveBeenCalledWith(behandlingId, {
+        expect(opprettVilkårResultat).toHaveBeenCalledWith(behandling.behandlingId, {
             personIdent: '12345678910',
             vilkårType: VilkårType.BARNEHAGEPLASS,
         });
@@ -43,7 +44,11 @@ describe('useOpprettVilkårResultat', () => {
         const { result } = renderHook(() => useOpprettVilkårResultat(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId, personIdent: '12345678910', vilkårType: VilkårType.BARNEHAGEPLASS });
+        result.current.mutate({
+            behandlingId: BEHANDLING_ID,
+            personIdent: '12345678910',
+            vilkårType: VilkårType.BARNEHAGEPLASS,
+        });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));
