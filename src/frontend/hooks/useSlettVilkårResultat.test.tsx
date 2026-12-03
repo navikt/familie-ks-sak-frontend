@@ -1,8 +1,7 @@
 import { slettVilkårResultat } from '@api/slettVilkårResultat';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -11,8 +10,6 @@ import { type Parameters, useSlettVilkårResultat } from './useSlettVilkårResul
 vi.mock('@api/slettVilkårResultat', () => ({
     slettVilkårResultat: vi.fn(),
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 function Wrapper({ children }: PropsWithChildren) {
     const queryClient = new QueryClient({
@@ -29,14 +26,14 @@ describe('useSlettVilkårResultat', () => {
         vi.clearAllMocks();
     });
 
-    const parameters: Parameters = {
-        behandlingId,
+    const vilkårResultatParametre = {
         vilkårResultatId: 456,
         personIdent: '12345678910',
     };
 
     test('skal kalle slettVilkårResultat med riktige pathParams og payload', async () => {
         const behandling = lagBehandling();
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: behandling.behandlingId };
 
         vi.mocked(slettVilkårResultat).mockResolvedValueOnce(behandling);
 
@@ -48,13 +45,14 @@ describe('useSlettVilkårResultat', () => {
 
         expect(slettVilkårResultat).toHaveBeenCalledTimes(1);
         expect(slettVilkårResultat).toHaveBeenCalledWith(
-            { behandlingId, vilkårResultatId: 456 },
+            { behandlingId: behandling.behandlingId, vilkårResultatId: 456 },
             { personIdent: '12345678910' }
         );
     });
 
     test('skal returnere behandlingen ved vellykket sletting', async () => {
         const behandling = lagBehandling();
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: behandling.behandlingId };
 
         vi.mocked(slettVilkårResultat).mockResolvedValueOnce(behandling);
 
@@ -68,6 +66,7 @@ describe('useSlettVilkårResultat', () => {
     });
 
     test('skal sette isError dersom slettVilkårResultat feiler', async () => {
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: BEHANDLING_ID };
         const feilmelding = new Error('Noe gikk feil');
 
         vi.mocked(slettVilkårResultat).mockRejectedValueOnce(feilmelding);
@@ -83,6 +82,7 @@ describe('useSlettVilkårResultat', () => {
 
     test('skal videresende options, som onSuccess, til useMutation', async () => {
         const behandling = lagBehandling();
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: behandling.behandlingId };
 
         vi.mocked(slettVilkårResultat).mockResolvedValueOnce(behandling);
 

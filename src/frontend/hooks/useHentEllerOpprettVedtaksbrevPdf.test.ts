@@ -1,7 +1,7 @@
 import { hentEllerOpprettVedtaksbrevPdf } from '@api/hentEllerOpprettVedtaksbrevPdf';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { opprettPdfBlob } from '@utils/blob';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -9,8 +9,6 @@ import { useHentEllerOpprettVedtaksbrevPdf } from './useHentEllerOpprettVedtaksb
 
 vi.mock('@api/hentEllerOpprettVedtaksbrevPdf');
 vi.mock('@utils/blob');
-
-const behandlingId = BehandlingId.fra(123);
 
 const bytes = 'JVBERi0xLjQK'; // base64-encodet "%PDF-1.4"
 const blob = new Blob([bytes], { type: 'application/pdf' });
@@ -41,13 +39,13 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
             });
 
             // Act
-            result.current.mutate({ behandlingId, urlSegment, httpMethod });
+            result.current.mutate({ behandlingId: BEHANDLING_ID, urlSegment, httpMethod });
 
             // Assert
             await waitFor(() => expect(result.current.isSuccess).toBe(true));
             expect(hentEllerOpprettVedtaksbrevPdf).toHaveBeenCalledWith(httpMethod, {
                 urlSegment,
-                behandlingId,
+                behandlingId: BEHANDLING_ID,
             });
         }
     );
@@ -63,7 +61,7 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
 
         // Act
         result.current.mutate({
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             urlSegment: 'forhaandsvis-vedtaksbrev',
             httpMethod: 'GET',
         });
@@ -87,7 +85,7 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
 
         // Act
         result.current.mutate({
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             urlSegment: 'forhaandsvis-og-lagre-vedtaksbrev',
             httpMethod: 'POST',
         });
@@ -97,7 +95,7 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
             expect(onSuccess).toHaveBeenCalledWith(
                 objectUrl,
                 {
-                    behandlingId,
+                    behandlingId: BEHANDLING_ID,
                     urlSegment: 'forhaandsvis-og-lagre-vedtaksbrev',
                     httpMethod: 'POST',
                 },
@@ -117,7 +115,7 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
 
         // Act
         result.current.mutate({
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             urlSegment: 'forhaandsvis-vedtaksbrev',
             httpMethod: 'GET',
         });
@@ -142,7 +140,7 @@ describe('useHentEllerOpprettVedtaksbrevPdf', () => {
 
         // Act
         result.current.mutate({
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             urlSegment: 'forhaandsvis-vedtaksbrev',
             httpMethod: 'GET',
         });

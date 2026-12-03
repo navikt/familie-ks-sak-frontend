@@ -1,7 +1,7 @@
 import { fyllUtVilkårsvurderingITestmiljø } from '@api/fyllUtVilkårsvurderingITestmiljø';
 import { renderHook, waitFor } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useFyllUtVilkårsvurderingITestmiljø } from './useFyllUtVilkårsvurderingITestmiljø';
@@ -12,8 +12,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('useFyllUtVilkårsvurderingITestmiljø', () => {
     test('kaller fyllUtVilkårsvurderingITestmiljø med behandlingId', async () => {
         // Arrange
@@ -22,11 +20,11 @@ describe('useFyllUtVilkårsvurderingITestmiljø', () => {
         const { result } = renderHook(() => useFyllUtVilkårsvurderingITestmiljø(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId });
+        result.current.mutate({ behandlingId: BEHANDLING_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(fyllUtVilkårsvurderingITestmiljø).toHaveBeenCalledWith(behandlingId);
+        expect(fyllUtVilkårsvurderingITestmiljø).toHaveBeenCalledWith(BEHANDLING_ID);
         expect(result.current.data).toBe('OK');
     });
 
@@ -37,7 +35,7 @@ describe('useFyllUtVilkårsvurderingITestmiljø', () => {
         const { result } = renderHook(() => useFyllUtVilkårsvurderingITestmiljø(), { wrapper: TestProviders });
 
         // Act
-        result.current.mutate({ behandlingId });
+        result.current.mutate({ behandlingId: BEHANDLING_ID });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));

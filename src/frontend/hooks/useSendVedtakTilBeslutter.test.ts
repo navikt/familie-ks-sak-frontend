@@ -1,8 +1,7 @@
 import { sendVedtakTilBeslutter } from '@api/sendVedtakTilBeslutter';
 import { renderHook, waitFor } from '@testing-library/react';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { TestProviders } from '@testutils/testrender';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { useSendVedtakTilBeslutter } from './useSendVedtakTilBeslutter';
@@ -13,12 +12,10 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('useSendVedtakTilBeslutter', () => {
     test('kaller sendVedtakTilBeslutter med riktige parametere', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(sendVedtakTilBeslutter).mockResolvedValue(behandling);
 
         const parameters = {
@@ -41,7 +38,7 @@ describe('useSendVedtakTilBeslutter', () => {
 
     test('kaller onSuccess-callback med behandling ved vellykket mutasjon', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         const onSuccess = vi.fn();
         vi.mocked(sendVedtakTilBeslutter).mockResolvedValue(behandling);
 
@@ -68,7 +65,7 @@ describe('useSendVedtakTilBeslutter', () => {
         vi.mocked(sendVedtakTilBeslutter).mockRejectedValue(new Error('Noe gikk galt'));
 
         const parameters = {
-            behandlingId,
+            behandlingId: BEHANDLING_ID,
             behandlendeEnhet: '4820',
         };
 

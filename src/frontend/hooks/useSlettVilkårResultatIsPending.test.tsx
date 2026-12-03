@@ -3,7 +3,6 @@ import { type Parameters, useSlettVilkårResultat } from '@hooks/useSlettVilkår
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { type PropsWithChildren, useState } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -12,8 +11,6 @@ import { useSlettVilkårResultatIsPending } from './useSlettVilkårResultatIsPen
 vi.mock('@api/slettVilkårResultat', () => ({
     slettVilkårResultat: vi.fn(),
 }));
-
-const behandlingId = BehandlingId.fra(123);
 
 function lagDeferred<T>() {
     let resolve!: (value: T) => void;
@@ -38,8 +35,7 @@ function Wrapper({ children }: PropsWithChildren) {
 
 const VILKÅR_RESULTAT_ID = 456;
 
-const parameters: Parameters = {
-    behandlingId,
+const vilkårResultatParametre = {
     vilkårResultatId: VILKÅR_RESULTAT_ID,
     personIdent: '12345678910',
 };
@@ -58,6 +54,9 @@ describe('useSlettVilkårResultatIsPending', () => {
     });
 
     test('skal returnere true mens en mutasjon med samme vilkårResultatId pågår, og false når den er ferdig', async () => {
+        const behandling = lagBehandling();
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: behandling.behandlingId };
+
         const deferred = lagDeferred<Awaited<ReturnType<typeof slettVilkårResultat>>>();
 
         vi.mocked(slettVilkårResultat).mockReturnValueOnce(deferred.promise);
@@ -74,12 +73,15 @@ describe('useSlettVilkårResultatIsPending', () => {
 
         await waitFor(() => expect(result.current.isPending).toBe(true));
 
-        deferred.resolve(lagBehandling());
+        deferred.resolve(behandling);
 
         await waitFor(() => expect(result.current.isPending).toBe(false));
     });
 
     test('skal returnere false når en pågående mutasjon har en annen vilkårResultatId', async () => {
+        const behandling = lagBehandling();
+        const parameters: Parameters = { ...vilkårResultatParametre, behandlingId: behandling.behandlingId };
+
         const deferred = lagDeferred<Awaited<ReturnType<typeof slettVilkårResultat>>>();
 
         vi.mocked(slettVilkårResultat).mockReturnValueOnce(deferred.promise);
@@ -100,7 +102,7 @@ describe('useSlettVilkårResultatIsPending', () => {
 
         expect(result.current.isPending).toBe(false);
 
-        deferred.resolve(lagBehandling());
+        deferred.resolve(behandling);
 
         await waitFor(() => expect(result.current.slett.isPending).toBe(false));
     });
