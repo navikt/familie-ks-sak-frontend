@@ -121,6 +121,7 @@ export function erPåHenleggbartSteg(steg: BehandlingSteg) {
 }
 
 export enum BehandlingStegStatus {
+    VENTER = 'VENTER',
     UTFØRT = 'UTFØRT',
     IKKE_UTFØRT = 'IKKE_UTFØRT',
 }
@@ -368,4 +369,22 @@ export function sjekkErBehandleneEnhetMidlertidig(behandling: IBehandling) {
 export function utledSøkersMålform(behandling: IBehandling) {
     const søker = behandling.personer.find(person => person.type === PersonType.SØKER);
     return søker?.målform ?? Målform.NB;
+}
+
+export function hentBehandlingPåVent(behandling: IBehandling): IBehandlingPåVent | undefined {
+    const ventendeSteg = behandling.stegTilstand.filter(
+        stegTilstand => stegTilstand.behandlingStegStatus === BehandlingStegStatus.VENTER
+    );
+
+    if (ventendeSteg.length !== 1) {
+        return undefined;
+    }
+
+    const { frist, årsak } = ventendeSteg[0];
+
+    if (!frist || !årsak) {
+        return undefined;
+    }
+
+    return { frist, årsak };
 }

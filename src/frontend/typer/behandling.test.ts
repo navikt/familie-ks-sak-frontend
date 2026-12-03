@@ -3,11 +3,14 @@ import { describe, expect } from 'vitest';
 import {
     BehandlingResultat,
     BehandlingSteg,
+    BehandlingStegStatus,
     BehandlingÅrsak,
     behandlingÅrsakerSomIkkeSkalSettesManuelt,
     erBehandlingHenlagt,
+    hentBehandlingPåVent,
     hentStegnummer,
     MIDLERTIDIG_BEHANDLENDE_ENHET_ID,
+    SettPåVentÅrsak,
     sjekkErBehandleneEnhetMidlertidig,
 } from './behandling';
 
@@ -95,5 +98,145 @@ describe('behandlingÅrsakerSomIkkeSkalSettesManuelt', () => {
                 [...forventedeBehandlingsårsakerSet].includes(behandlingÅrsak)
             )
         ).toBe(true);
+    });
+});
+
+describe('hentBehandlingPåVent', () => {
+    test('skal returnere frist og årsak når behandlingen er på vent', () => {
+        // Arrange
+        const behandling = lagBehandling({
+            stegTilstand: [
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                    behandlingStegStatus: BehandlingStegStatus.VENTER,
+                    frist: '2025-10-10',
+                    årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                },
+            ],
+        });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toEqual({ frist: '2025-10-10', årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON });
+    });
+
+    test('skal returnere undefined når behandlingen ikke er på vent', () => {
+        // Arrange
+        const behandling = lagBehandling({
+            stegTilstand: [
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_PERSONGRUNNLAG,
+                    behandlingStegStatus: BehandlingStegStatus.UTFØRT,
+                    frist: null,
+                    årsak: null,
+                },
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                    behandlingStegStatus: BehandlingStegStatus.UTFØRT,
+                    frist: null,
+                    årsak: null,
+                },
+            ],
+        });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toBeUndefined();
+    });
+
+    test('skal returnere undefined når behandlingen ikke har stegtilstander', () => {
+        // Arrange
+        const behandling = lagBehandling({ stegTilstand: [] });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toBeUndefined();
+    });
+
+    test('skal returnere frist og årsak fra steget som venter når behandlingen har flere steg', () => {
+        // Arrange
+        const behandling = lagBehandling({
+            stegTilstand: [
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_PERSONGRUNNLAG,
+                    behandlingStegStatus: BehandlingStegStatus.UTFØRT,
+                    frist: null,
+                    årsak: null,
+                },
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                    behandlingStegStatus: BehandlingStegStatus.UTFØRT,
+                    frist: null,
+                    årsak: null,
+                },
+                {
+                    behandlingSteg: BehandlingSteg.VILKÅRSVURDERING,
+                    behandlingStegStatus: BehandlingStegStatus.VENTER,
+                    frist: '2025-11-20',
+                    årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
+                },
+            ],
+        });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toEqual({ frist: '2025-11-20', årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING });
+    });
+
+    test.each([
+        { mangler: 'frist', frist: null, årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON },
+        { mangler: 'årsak', frist: '2025-10-10', årsak: null },
+    ])('skal returnere undefined når steget som venter mangler $mangler', ({ frist, årsak }) => {
+        // Arrange
+        const behandling = lagBehandling({
+            stegTilstand: [
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                    behandlingStegStatus: BehandlingStegStatus.VENTER,
+                    frist,
+                    årsak,
+                },
+            ],
+        });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toBeUndefined();
+    });
+
+    test('skal returnere undefined når flere steg venter', () => {
+        // Arrange
+        const behandling = lagBehandling({
+            stegTilstand: [
+                {
+                    behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                    behandlingStegStatus: BehandlingStegStatus.VENTER,
+                    frist: '2025-10-10',
+                    årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                },
+                {
+                    behandlingSteg: BehandlingSteg.VILKÅRSVURDERING,
+                    behandlingStegStatus: BehandlingStegStatus.VENTER,
+                    frist: '2025-11-20',
+                    årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
+                },
+            ],
+        });
+
+        // Act
+        const behandlingPåVent = hentBehandlingPåVent(behandling);
+
+        // Assert
+        expect(behandlingPåVent).toBeUndefined();
     });
 });

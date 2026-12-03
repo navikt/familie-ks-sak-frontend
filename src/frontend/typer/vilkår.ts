@@ -1,6 +1,6 @@
 import type { IIsoDatoPeriode, IsoDatoString } from '@utils/dato';
 
-import type { BehandlingSteg, BehandlingStegStatus } from './behandling';
+import type { BehandlingSteg, BehandlingStegStatus, SettPåVentÅrsak } from './behandling';
 import type { IGrunnlagPerson } from './person';
 import { PersonType } from './person';
 import type { Begrunnelse, BegrunnelseType, IRestBegrunnelseTilknyttetVilkår } from './vedtak';
@@ -129,6 +129,8 @@ export interface IRestAnnenVurdering {
 export interface IRestStegTilstand {
     behandlingSteg: BehandlingSteg;
     behandlingStegStatus: BehandlingStegStatus;
+    årsak?: SettPåVentÅrsak | null;
+    frist?: IsoDatoString | null;
 }
 
 export type AlleBegrunnelser = {
