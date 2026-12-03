@@ -3,7 +3,7 @@ import { useBehandling } from '@hooks/useBehandling';
 import { useTaBehandlingAvVent } from '@hooks/useTaBehandlingAvVent';
 import { BodyShort, Box, Button, LocalAlert, Modal } from '@navikt/ds-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { settPåVentÅrsaker } from '@typer/behandling';
+import { hentBehandlingPåVent, settPåVentÅrsaker } from '@typer/behandling';
 import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 export function TaBehandlingAvVentModal({ lukkModal }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
+    const behandlingPåVent = hentBehandlingPåVent(behandling);
 
     const {
         mutate: taBehandlingAvVent,
@@ -36,12 +37,11 @@ export function TaBehandlingAvVentModal({ lukkModal }: Props) {
             <Modal.Body>
                 <BodyShort>
                     Behandlingen er satt på vent.
-                    {behandling?.behandlingPåVent &&
-                        ` Årsak: ${settPåVentÅrsaker[behandling?.behandlingPåVent?.årsak]}. `}
+                    {behandlingPåVent && ` Årsak: ${settPåVentÅrsaker[behandlingPåVent.årsak]}. `}
                 </BodyShort>
                 <BodyShort>
                     {`Frist: ${isoStringTilFormatertString({
-                        isoString: behandling?.behandlingPåVent?.frist,
+                        isoString: behandlingPåVent?.frist,
                         tilFormat: Datoformat.DATO,
                     })}. `}
                     Gå via meny for å endre årsak og frist på ventende behandling.

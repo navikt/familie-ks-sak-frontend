@@ -2,7 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useSettPåVent } from '@hooks/useSettPåVent';
 import { useQueryClient } from '@tanstack/react-query';
-import type { SettPåVentÅrsak } from '@typer/behandling';
+import { hentBehandlingPåVent, type SettPåVentÅrsak } from '@typer/behandling';
 import { dateTilIsoDatoString, hentDagensDato, type IsoDatoString } from '@utils/dato';
 import { addDays } from 'date-fns';
 import { useForm } from 'react-hook-form';
@@ -34,7 +34,7 @@ export function useSettPåVentSkjema({ lukkModal }: Props) {
     const queryClient = useQueryClient();
     const behandling = useBehandling();
 
-    const behandlingPåVent = behandling.behandlingPåVent;
+    const behandlingPåVent = hentBehandlingPåVent(behandling);
     const erBehandlingAlleredePåVent = !!behandlingPåVent;
 
     const standardfrist = dateTilIsoDatoString(addDays(hentDagensDato(), STANDARD_ANTALL_DAGER_FRIST));

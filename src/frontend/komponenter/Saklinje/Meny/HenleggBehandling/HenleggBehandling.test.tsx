@@ -9,7 +9,13 @@ import { skruPåAlleToggles } from '../../../../testutils/mocks/handlers/feature
 import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
-import { BehandlingStatus, BehandlingSteg, type IBehandling, SettPåVentÅrsak } from '../../../../typer/behandling';
+import {
+    BehandlingStatus,
+    BehandlingSteg,
+    BehandlingStegStatus,
+    type IBehandling,
+    SettPåVentÅrsak,
+} from '../../../../typer/behandling';
 import type { IMinimalFagsak } from '../../../../typer/fagsak';
 import { FeatureToggle, type FeatureToggles } from '../../../../typer/featureToggles';
 import { HenleggBehandling } from './HenleggBehandling';
@@ -61,10 +67,14 @@ describe('HenleggBehandling', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
+                            },
+                        ],
                         steg: BehandlingSteg.REGISTRERE_SØKNAD,
                     })}
                     featureToggles={{ [FeatureToggle.tekniskVedlikeholdHenleggelse]: false }}

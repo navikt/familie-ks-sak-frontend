@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { lagBehandling } from '../testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '../testutils/testdata/fagsakTestdata';
 import { lagSaksbehandler } from '../testutils/testdata/saksbehandlerTestdata';
-import { BehandlingStatus, BehandlingSteg, BehandlingÅrsak, SettPåVentÅrsak } from '../typer/behandling';
+import {
+    BehandlingStatus,
+    BehandlingSteg,
+    BehandlingStegStatus,
+    BehandlingÅrsak,
+    SettPåVentÅrsak,
+} from '../typer/behandling';
 import { harTilgangTilEnhet } from '../typer/enhet';
 import { FagsakStatus } from '../typer/fagsak';
 import { MIDLERTIDIG_BEHANDLENDE_ENHET_ID } from '../utils/behandling';
@@ -46,7 +52,14 @@ describe('useErLesevisning', () => {
     it('returnerer true når behandlingen er på vent', () => {
         mockUseBehandling.mockReturnValue(
             lagBehandling({
-                behandlingPåVent: { frist: '2024-01-01', årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING },
+                stegTilstand: [
+                    {
+                        behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                        behandlingStegStatus: BehandlingStegStatus.VENTER,
+                        frist: '2024-01-01',
+                        årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
+                    },
+                ],
             })
         );
 

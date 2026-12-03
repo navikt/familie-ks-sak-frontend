@@ -3,7 +3,7 @@ import { BrevmottakerDialogBehandling } from '@komponenter/Brevmottaker/Behandli
 import { useBrevmottakerDialogContext } from '@komponenter/Brevmottaker/Felles/BrevmottakerDialogContext';
 import { ChevronDownIcon } from '@navikt/aksel-icons';
 import { ActionMenu, Button } from '@navikt/ds-react';
-import { sjekkErBehandleneEnhetMidlertidig } from '@typer/behandling';
+import { hentBehandlingPåVent, sjekkErBehandleneEnhetMidlertidig } from '@typer/behandling';
 import { useState } from 'react';
 
 import { AInntekt } from './AInntekt/AInntekt';
@@ -29,7 +29,7 @@ export function Behandlingsmeny() {
     const behandling = useBehandling();
 
     const erBehandleneEnhetMidlertidig = sjekkErBehandleneEnhetMidlertidig(behandling);
-    const erBehandlingPåVent = !!behandling.behandlingPåVent;
+    const erBehandlingPåVent = !!hentBehandlingPåVent(behandling);
 
     const [visOpprettBehandlingModal, settVisOpprettBehandlingModal] = useState(false);
     const [visTilbakekrevingsbehandlingOpprettetModal, settVisTilbakekrevingsbehandlingOpprettetModal] =

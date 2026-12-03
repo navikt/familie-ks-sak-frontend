@@ -15,6 +15,7 @@ import { lagPerson } from '@testutils/testdata/personTestdata';
 import { render, TestProviders } from '@testutils/testrender';
 import {
     BehandlingSteg,
+    BehandlingStegStatus,
     BehandlingÅrsak,
     type IBehandling,
     MIDLERTIDIG_BEHANDLENDE_ENHET_ID,
@@ -208,10 +209,14 @@ describe('Behandlingsmeny', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                            },
+                        ],
                     })}
                 />
             ),
@@ -288,10 +293,14 @@ describe('Behandlingsmeny', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                            },
+                        ],
                     })}
                 />
             ),

@@ -229,7 +229,6 @@ export interface IBehandling {
     overgangsordningAndeler: IRestOvergangsordningAndel[];
     personerMedAndelerTilkjentYtelse: IPersonMedAndelerTilkjentYtelse[];
     årsak: BehandlingÅrsak;
-    behandlingPåVent?: IBehandlingPåVent;
     søknadMottattDato?: string | null;
     endringstidspunkt?: string;
     kompetanser: IRestKompetanse[];

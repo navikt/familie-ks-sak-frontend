@@ -1,6 +1,6 @@
 import { useBehandling } from '@hooks/useBehandling';
 import { ActionMenu } from '@navikt/ds-react';
-import { BehandlingStatus } from '@typer/behandling';
+import { BehandlingStatus, hentBehandlingPåVent } from '@typer/behandling';
 
 interface Props {
     åpneModal: () => void;
@@ -13,7 +13,7 @@ export function SettEllerOppdaterVenting({ åpneModal }: Props) {
         return null;
     }
 
-    const erBehandlingAlleredePåVent = !!behandling.behandlingPåVent;
+    const erBehandlingAlleredePåVent = !!hentBehandlingPåVent(behandling);
 
     return (
         <ActionMenu.Item onSelect={åpneModal}>

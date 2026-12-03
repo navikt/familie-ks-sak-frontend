@@ -1,5 +1,11 @@
 import { useErViPåUgyldigSideForBehandling } from '@hooks/useErViPåUgyldigSideForBehandling';
-import { BehandlingStatus, BehandlingSteg, BehandlingÅrsak, hentStegnummer } from '@typer/behandling';
+import {
+    BehandlingStatus,
+    BehandlingSteg,
+    BehandlingÅrsak,
+    hentBehandlingPåVent,
+    hentStegnummer,
+} from '@typer/behandling';
 import { harTilgangTilEnhet } from '@typer/enhet';
 import { MIDLERTIDIG_BEHANDLENDE_ENHET_ID } from '@utils/behandling';
 import { useBehandling } from './useBehandling';
@@ -32,7 +38,7 @@ export function useErLesevisning({
 
     const behandlendeEnhetId = behandling.arbeidsfordelingPåBehandling.behandlendeEnhetId;
     const erBehandlingenAvsluttet = behandling.status === BehandlingStatus.AVSLUTTET;
-    const erBehandlingenPåVent = behandling.behandlingPåVent;
+    const erBehandlingenPåVent = !!hentBehandlingPåVent(behandling);
     const erBehandlingenPåMaskinellVent = behandling.status === BehandlingStatus.SATT_PÅ_MASKINELL_VENT;
     const erBehandlingenPåMidlertidigEnhet = behandlendeEnhetId === MIDLERTIDIG_BEHANDLENDE_ENHET_ID;
     const harAlleTilgangTilBehandlingen = ÅRSAKER_ÅPEN_FOR_ALLE.has(behandling.årsak);

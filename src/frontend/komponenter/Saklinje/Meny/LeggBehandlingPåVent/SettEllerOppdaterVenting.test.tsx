@@ -6,7 +6,13 @@ import { FagsakProvider } from '../../../../sider/Fagsak/FagsakContext';
 import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
-import { BehandlingStatus, type IBehandling, SettPåVentÅrsak } from '../../../../typer/behandling';
+import {
+    BehandlingStatus,
+    BehandlingSteg,
+    BehandlingStegStatus,
+    type IBehandling,
+    SettPåVentÅrsak,
+} from '../../../../typer/behandling';
 import type { IMinimalFagsak } from '../../../../typer/fagsak';
 import { SettEllerOppdaterVenting } from './SettEllerOppdaterVenting';
 
@@ -33,29 +39,26 @@ describe('SettEllerOppdaterVenting', () => {
     test('skal rendre komponent når behandlingen ikke er satt på vent', () => {
         const åpneModal = vi.fn();
         const { screen } = render(<SettEllerOppdaterVenting åpneModal={åpneModal} />, {
-            wrapper: props => (
-                <Wrapper
-                    {...props}
-                    behandling={lagBehandling({
-                        behandlingPåVent: undefined,
-                    })}
-                />
-            ),
+            wrapper: props => <Wrapper {...props} behandling={lagBehandling()} />,
         });
         expect(screen.getByRole('menuitem', { name: 'Sett behandling på vent' })).toBeInTheDocument();
     });
 
-    test('skal rendre komponent når behandlingen ikke er satt på vent', () => {
+    test('skal rendre komponent når behandlingen er satt på vent', () => {
         const åpneModal = vi.fn();
         const { screen } = render(<SettEllerOppdaterVenting åpneModal={åpneModal} />, {
             wrapper: props => (
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                            },
+                        ],
                     })}
                 />
             ),
@@ -71,7 +74,6 @@ describe('SettEllerOppdaterVenting', () => {
                     {...props}
                     behandling={lagBehandling({
                         status: BehandlingStatus.AVSLUTTET,
-                        behandlingPåVent: undefined,
                     })}
                 />
             ),

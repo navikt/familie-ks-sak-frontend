@@ -6,7 +6,13 @@ import { FagsakProvider } from '../../../../sider/Fagsak/FagsakContext';
 import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
-import { BehandlingSteg, BehandlingÅrsak, type IBehandling, SettPåVentÅrsak } from '../../../../typer/behandling';
+import {
+    BehandlingSteg,
+    BehandlingStegStatus,
+    BehandlingÅrsak,
+    type IBehandling,
+    SettPåVentÅrsak,
+} from '../../../../typer/behandling';
 import type { IMinimalFagsak } from '../../../../typer/fagsak';
 import { LeggTilBarnPåBehandling } from './LeggTilBarnPåBehandling';
 
@@ -18,7 +24,6 @@ interface WrapperProps extends PropsWithChildren {
 function Wrapper({
     fagsak = lagFagsak(),
     behandling = lagBehandling({
-        behandlingPåVent: undefined,
         årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
         steg: BehandlingSteg.VILKÅRSVURDERING,
     }),
@@ -53,10 +58,15 @@ describe('LeggTilBarnPåBehandling', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.VILKÅRSVURDERING,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_BEHANDLING,
+                            },
+                        ],
+                        steg: BehandlingSteg.VILKÅRSVURDERING,
                         årsak: BehandlingÅrsak.NYE_OPPLYSNINGER,
                     })}
                 />
@@ -72,7 +82,6 @@ describe('LeggTilBarnPåBehandling', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: undefined,
                         årsak: BehandlingÅrsak.SØKNAD,
                     })}
                 />

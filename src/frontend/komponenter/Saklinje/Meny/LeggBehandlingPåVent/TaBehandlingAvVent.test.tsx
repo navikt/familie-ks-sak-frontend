@@ -6,7 +6,7 @@ import { FagsakProvider } from '../../../../sider/Fagsak/FagsakContext';
 import { lagBehandling } from '../../../../testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '../../../../testutils/testdata/fagsakTestdata';
 import { render, TestProviders } from '../../../../testutils/testrender';
-import { type IBehandling, SettPåVentÅrsak } from '../../../../typer/behandling';
+import { BehandlingSteg, BehandlingStegStatus, type IBehandling, SettPåVentÅrsak } from '../../../../typer/behandling';
 import type { IMinimalFagsak } from '../../../../typer/fagsak';
 import { TaBehandlingAvVent } from './TaBehandlingAvVent';
 
@@ -37,10 +37,14 @@ describe('TaBehandlingAvVent', () => {
                 <Wrapper
                     {...props}
                     behandling={lagBehandling({
-                        behandlingPåVent: {
-                            frist: '2025-10-10',
-                            årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
-                        },
+                        stegTilstand: [
+                            {
+                                behandlingSteg: BehandlingSteg.REGISTRERE_SØKNAD,
+                                behandlingStegStatus: BehandlingStegStatus.VENTER,
+                                frist: '2025-10-10',
+                                årsak: SettPåVentÅrsak.AVVENTER_DOKUMENTASJON,
+                            },
+                        ],
                     })}
                 />
             ),
@@ -51,14 +55,7 @@ describe('TaBehandlingAvVent', () => {
     test('skal ikke rendre komponent for behandling som ikke er satt på vent', () => {
         const åpneModal = vi.fn();
         const { screen } = render(<TaBehandlingAvVent åpneModal={åpneModal} />, {
-            wrapper: props => (
-                <Wrapper
-                    {...props}
-                    behandling={lagBehandling({
-                        behandlingPåVent: undefined,
-                    })}
-                />
-            ),
+            wrapper: props => <Wrapper {...props} behandling={lagBehandling()} />,
         });
         expect(screen.queryByRole('menuitem', { name: 'Fortsett behandling' })).not.toBeInTheDocument();
     });

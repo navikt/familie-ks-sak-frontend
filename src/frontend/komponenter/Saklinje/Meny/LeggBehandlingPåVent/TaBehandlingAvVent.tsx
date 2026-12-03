@@ -1,6 +1,7 @@
 import { useBehandling } from '@hooks/useBehandling';
 
 import { ActionMenu } from '@navikt/ds-react';
+import { hentBehandlingPåVent } from '@typer/behandling';
 
 interface Props {
     åpneModal: () => void;
@@ -9,7 +10,7 @@ interface Props {
 export function TaBehandlingAvVent({ åpneModal }: Props) {
     const behandling = useBehandling();
 
-    if (behandling.behandlingPåVent === undefined || behandling.behandlingPåVent === null) {
+    if (!hentBehandlingPåVent(behandling)) {
         return null;
     }
 
