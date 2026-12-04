@@ -1,9 +1,8 @@
+import { type IGrunnlagPerson, type IPersonInfo, PersonType, sorterPersoner } from '@typer/person';
+import type { IBarnMedOpplysninger } from '@typer/søknad';
+import type { IUtbetalingsperiodeDetalj } from '@typer/vedtaksperiode';
+import { hentDagensDato, isoStringTilDate } from '@utils/dato';
 import { differenceInMilliseconds, isBefore } from 'date-fns';
-import type { IGrunnlagPerson, IPersonInfo } from '../typer/person';
-import { PersonType } from '../typer/person';
-import type { IBarnMedOpplysninger } from '../typer/søknad';
-import type { IUtbetalingsperiodeDetalj } from '../typer/vedtaksperiode';
-import { hentDagensDato, isoStringTilDate } from './dato';
 
 const millisekunderIEttÅr = 3.15576e10;
 
@@ -76,14 +75,14 @@ export const sorterPåDato = (datoStringA: string, datoStringB: string) => {
 export const sorterPersonTypeOgFødselsdato = (personA: IGrunnlagPerson, personB: IGrunnlagPerson) => {
     if (personA.type === PersonType.SØKER) return -1;
     else if (personB.type === PersonType.SØKER) return 1;
-    else return sorterPåDato(personA.fødselsdato, personB.fødselsdato);
+    else return sorterPersoner(personA, personB);
 };
 
 export const sorterUtbetaling = (
     utbetalingsperiodeDetaljA: IUtbetalingsperiodeDetalj,
     utbetalingsperiodeDetaljB: IUtbetalingsperiodeDetalj
 ) => {
-    return sorterPåDato(utbetalingsperiodeDetaljA.person.fødselsdato, utbetalingsperiodeDetaljB.person.fødselsdato);
+    return sorterPersoner(utbetalingsperiodeDetaljA.person, utbetalingsperiodeDetaljB.person);
 };
 
 export const slåSammenListeTilStreng = (liste: string[]) => {

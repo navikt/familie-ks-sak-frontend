@@ -1,22 +1,14 @@
-import { differenceInMilliseconds } from 'date-fns';
-
-import type { IGrunnlagPerson } from '../../../../../typer/person';
-import { PersonTypeVisningsRangering } from '../../../../../typer/person';
-import type {
-    IPersonResultat,
-    IRestAnnenVurdering,
-    IRestPersonResultat,
-    IRestVilkårResultat,
-    IVilkårResultat,
-} from '../../../../../typer/vilkår';
-import { Resultat } from '../../../../../typer/vilkår';
-import type { IIsoDatoPeriode } from '../../../../../utils/dato';
+import { type IGrunnlagPerson, PersonTypeVisningsRangering, sorterPersoner } from '@typer/person';
 import {
-    isoStringTilDate,
-    isoStringTilDateMedFallback,
-    nyIsoDatoPeriode,
-    tidenesEnde,
-} from '../../../../../utils/dato';
+    type IPersonResultat,
+    type IRestAnnenVurdering,
+    type IRestPersonResultat,
+    type IRestVilkårResultat,
+    type IVilkårResultat,
+    Resultat,
+} from '@typer/vilkår';
+import { type IIsoDatoPeriode, isoStringTilDateMedFallback, nyIsoDatoPeriode, tidenesEnde } from '@utils/dato';
+import { differenceInMilliseconds } from 'date-fns';
 
 const periodeDiff = (periodeA: IIsoDatoPeriode, periodeB: IIsoDatoPeriode) => {
     if (!periodeA.fom && !periodeA.tom) {
@@ -114,9 +106,6 @@ export const mapFraRestPersonResultatTilPersonResultat = (
                 return -1;
             }
 
-            return differenceInMilliseconds(
-                isoStringTilDate(b.person.fødselsdato),
-                isoStringTilDate(a.person.fødselsdato)
-            );
+            return sorterPersoner(a.person, b.person);
         });
 };
