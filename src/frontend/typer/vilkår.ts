@@ -1,6 +1,6 @@
 import type { IIsoDatoPeriode, IsoDatoString } from '@utils/dato';
 
-import type { BehandlingSteg, BehandlingStegStatus } from './behandling';
+import type { BehandlingId, BehandlingSteg, BehandlingStegStatus } from './behandling';
 import type { IGrunnlagPerson } from './person';
 import { PersonType } from './person';
 import type { Begrunnelse, BegrunnelseType, IRestBegrunnelseTilknyttetVilkår } from './vedtak';
@@ -49,7 +49,7 @@ export interface IPersonResultat {
 export interface IAnnenVurdering {
     id: number;
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erVurdert: boolean;
@@ -59,7 +59,7 @@ export interface IAnnenVurdering {
 
 export interface IVilkårResultat {
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erAutomatiskVurdert: boolean;
@@ -97,7 +97,7 @@ export interface IRestNyttVilkår {
 
 export interface IRestVilkårResultat {
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erAutomatiskVurdert: boolean;
@@ -118,7 +118,7 @@ export interface IRestVilkårResultat {
 export interface IRestAnnenVurdering {
     id: number;
     begrunnelse: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretAv: string;
     endretTidspunkt: string;
     erVurdert: boolean;
