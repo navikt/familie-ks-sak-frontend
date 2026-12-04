@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { slettEndretUtbetalingAndel } from './slettEndretUtbetalingAndel';
@@ -13,12 +12,12 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('slettEndretUtbetalingAndel', () => {
     test('kaller DELETE med riktig URL, og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
+
         vi.mocked(apiClient.delete).mockResolvedValue(behandling);
 
         // Act
@@ -36,6 +35,6 @@ describe('slettEndretUtbetalingAndel', () => {
         vi.mocked(apiClient.delete).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(slettEndretUtbetalingAndel(behandlingId, 456)).rejects.toThrow();
+        await expect(slettEndretUtbetalingAndel(BEHANDLING_ID, 456)).rejects.toThrow();
     });
 });

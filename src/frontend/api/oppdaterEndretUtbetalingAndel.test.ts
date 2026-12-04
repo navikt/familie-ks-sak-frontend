@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { IEndretUtbetalingAndelÅrsak, type IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -14,7 +13,6 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
 const payload: IRestEndretUtbetalingAndel = {
     id: 456,
     personIdenter: ['12345678910', '10987654321'],
@@ -28,7 +26,9 @@ const payload: IRestEndretUtbetalingAndel = {
 describe('oppdaterEndretUtbetalingAndel', () => {
     test('kaller PUT med riktig URL og payload, og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
+
         vi.mocked(apiClient.put).mockResolvedValue(behandling);
 
         // Act
@@ -47,6 +47,6 @@ describe('oppdaterEndretUtbetalingAndel', () => {
         vi.mocked(apiClient.put).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & assert
-        await expect(oppdaterEndretUtbetalingAndel(behandlingId, 456, payload)).rejects.toThrow();
+        await expect(oppdaterEndretUtbetalingAndel(BEHANDLING_ID, 456, payload)).rejects.toThrow();
     });
 });

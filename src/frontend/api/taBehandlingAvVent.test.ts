@@ -1,6 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { taBehandlingAvVent } from './taBehandlingAvVent';
@@ -13,12 +12,10 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-
 describe('taBehandlingAvVent', () => {
     test('kaller PUT mot gjenoppta-endepunktet og får forventet resultat', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.put).mockResolvedValue(behandling);
 
         // Act
@@ -33,7 +30,7 @@ describe('taBehandlingAvVent', () => {
 
     test('kaster feil når apiClient feiler', async () => {
         // Arrange
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
         vi.mocked(apiClient.put).mockRejectedValue(new Error('Noe gikk galt'));
 
         // Act & Assert

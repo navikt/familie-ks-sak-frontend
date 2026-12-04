@@ -1,8 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
 import { oppdaterAnnenVurdering } from '@api/oppdaterAnnenVurdering';
 import { lagAnnenVurdering } from '@testutils/testdata/annenVurderingTestdata';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { BehandlingId } from '@typer/behandling';
+import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { Resultat } from '@typer/vilkår';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -16,12 +15,13 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-const behandlingId = BehandlingId.fra(123);
-const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId, resultat: Resultat.OPPFYLT });
+const annenVurdering = lagAnnenVurdering({ id: 5, behandlingId: BEHANDLING_ID, resultat: Resultat.OPPFYLT });
 
 describe('oppdaterAnnenVurdering', () => {
     test('skal sende PUT-forespørsel med riktig URL og data', async () => {
-        const behandling = lagBehandling({ behandlingId });
+        const behandling = lagBehandling();
+        const behandlingId = behandling.behandlingId;
+
         vi.mocked(apiClient.put).mockResolvedValueOnce(behandling);
 
         const svar = await oppdaterAnnenVurdering(behandlingId, annenVurdering);
@@ -37,6 +37,6 @@ describe('oppdaterAnnenVurdering', () => {
     test('skal kaste videre feilen dersom apiClient.put feiler', async () => {
         vi.mocked(apiClient.put).mockRejectedValueOnce(new Error('Noe gikk galt'));
 
-        await expect(oppdaterAnnenVurdering(behandlingId, annenVurdering)).rejects.toThrow('Noe gikk galt');
+        await expect(oppdaterAnnenVurdering(BEHANDLING_ID, annenVurdering)).rejects.toThrow('Noe gikk galt');
     });
 });
