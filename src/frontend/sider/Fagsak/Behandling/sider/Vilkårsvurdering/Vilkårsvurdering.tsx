@@ -13,29 +13,12 @@ import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useEkspanderbareVilkårsvurderingPaneler } from './EkspanderbareVilkårsvurderingPanelerContext';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { OppdaterRegisteropplysninger } from './OppdaterRegisteropplysninger';
 import { ManglendeSvalbardmerkingVarsel } from './Varsel/ManglendeSvalbardmerkingVarsel';
 import { useVilkårsvurderingContext } from './VilkårsvurderingContext';
 import VilkårsvurderingSkjema from './VilkårsvurderingSkjema';
-import skjemaStyles from './VilkårsvurderingSkjema.module.css';
-
-// Personlinjen er sticky og dekker raden ankerhoppet skroller til. Plassen over raden må være minst like høy som
-// personlinjen, og den høyden varierer med skjermbredden.
-function settPlassOverVilkår(skjemaelementId: string) {
-    const element = document.getElementById(skjemaelementId);
-    if (!element) {
-        return;
-    }
-    const personlinjehøyde = Math.max(
-        0,
-        ...Array.from(
-            document.getElementsByClassName(skjemaStyles.personlinje),
-            personlinje => personlinje.clientHeight
-        )
-    );
-    element.style.scrollMarginTop = `${personlinjehøyde + 16}px`;
-}
 
 export function Vilkårsvurdering() {
     const queryClient = useQueryClient();
@@ -45,6 +28,7 @@ export function Vilkårsvurdering() {
     const erLesevisning = useErLesevisning();
 
     const { vilkårsvurdering, feiloppsummeringFeil } = useVilkårsvurderingContext();
+    const { ekspanderPanel } = useEkspanderbareVilkårsvurderingPaneler();
 
     const {
         mutate: oppdaterVilkårsvurdering,
@@ -123,7 +107,8 @@ export function Vilkårsvurdering() {
                         <ErrorSummary.Item
                             href={`#${item.skjemaelementId}`}
                             key={item.skjemaelementId}
-                            onClick={() => settPlassOverVilkår(item.skjemaelementId)}
+                            // Lenken kan bare hoppe til vilkår som vises, så personen åpnes først
+                            onClick={() => ekspanderPanel(item.personIdent)}
                         >
                             {item.feilmelding}
                         </ErrorSummary.Item>
