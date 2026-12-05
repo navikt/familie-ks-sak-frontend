@@ -42,7 +42,6 @@ describe('Vilkårsvurdering', () => {
 
     test('skal åpne en lukket person når man går til en feil hos den fra feiloppsummeringen', async () => {
         const person = lagGrunnlagPerson();
-        // Bare en annen vurdering mangler, så personen starter lukket
         const behandling = lagBehandling({
             steg: BehandlingSteg.VILKÅRSVURDERING,
             personer: [person],
