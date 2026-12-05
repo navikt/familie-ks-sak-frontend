@@ -5,3 +5,9 @@
     background-color: white;
     padding-bottom: 1rem;
 }
+
+/* Ikke :target, fordi useScrollTilAnker skroller før den er satt. 13rem dekker personlinjen ned til 1024px bredde,
+   også når navnet går over flere linjer. */
+.personlinje ~ * tr[id] {
+    scroll-margin-top: 13rem;
+}
