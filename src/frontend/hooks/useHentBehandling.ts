@@ -4,13 +4,10 @@ import { MetaKey } from '@hooks/meta/metaKey';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { useQuery } from '@tanstack/react-query';
 import type { BehandlingId, IBehandling } from '@typer/behandling';
-import { type IGrunnlagPerson, PersonType } from '@typer/person';
+import { PersonType } from '@typer/person';
 import { useCallback } from 'react';
 
-function sammenlignFødselsdato<T extends { fødselsdato?: string; person?: IGrunnlagPerson }>(a: T, b: T) {
-    if (a.person && b.person) {
-        return b.person.fødselsdato.localeCompare(a.person.fødselsdato);
-    }
+function sammenlignFødselsdato<T extends { fødselsdato?: string }>(a: T, b: T) {
     if (a.fødselsdato && b.fødselsdato) {
         return b.fødselsdato.localeCompare(a.fødselsdato);
     }
@@ -41,24 +38,6 @@ function obfuskerBehandling(behandling: IBehandling): IBehandling {
                 })),
             },
         })),
-        utbetalingsperioder: behandling.utbetalingsperioder.map(utbetalingsperiode => {
-            let indeks = 1;
-            return {
-                ...utbetalingsperiode,
-                utbetalingsperiodeDetaljer: utbetalingsperiode.utbetalingsperiodeDetaljer
-                    ?.toSorted(sammenlignFødselsdato)
-                    .map(detalj => ({
-                        ...detalj,
-                        person: {
-                            ...detalj.person,
-                            navn:
-                                detalj.person.type === PersonType.BARN
-                                    ? `[${indeks++}] Barn Barnesen`
-                                    : 'Søker Søkersen',
-                        },
-                    })),
-            };
-        }),
     };
 }
 

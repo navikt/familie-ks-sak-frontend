@@ -30,6 +30,7 @@ const behandlingsnøkler = {
     simulering: queryKeys.simulering(BEHANDLING_ID),
     tilbakekreving: queryKeys.tilbakekreving(BEHANDLING_ID),
     totrinnskontroll: queryKeys.totrinnskontroll(BEHANDLING_ID),
+    utbetalingsperioder: queryKeys.utbetalingsperioder(BEHANDLING_ID),
     vedtak: queryKeys.vedtak(BEHANDLING_ID),
     vedtaksperioder: queryKeys.vedtaksperioder(BEHANDLING_ID),
 };

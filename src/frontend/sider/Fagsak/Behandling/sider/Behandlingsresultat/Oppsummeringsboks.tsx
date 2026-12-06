@@ -2,7 +2,6 @@ import { useTidslinjeContext } from '@komponenter/Tidslinje/TidslinjeContext';
 import { XMarkIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, Heading, HGrid, InlineMessage, VStack } from '@navikt/ds-react';
 import type { Etikett } from '@navikt/familie-tidslinje';
-import type { IBehandling } from '@typer/behandling';
 import { YtelseType, ytelsetype } from '@typer/beregning';
 import type {
     IEøsPeriodeStatus,
@@ -19,7 +18,7 @@ import Styles from './Oppsummeringsboks.module.css';
 import { hentBarnehageplassBeskrivelse } from './OppsummeringsboksUtils';
 
 interface IProps {
-    åpenBehandling: IBehandling;
+    utbetalingsperioder: Utbetalingsperiode[];
     aktivEtikett: Etikett;
     kompetanser: IRestKompetanse[];
     utbetaltAnnetLandBeløp: IRestUtenlandskPeriodeBeløp[];
@@ -69,7 +68,7 @@ const erAllePerioderUtfyltForBarn = (eøsPeriodeStatus: IEøsPeriodeStatus[]) =>
 };
 
 const Oppsummeringsboks = ({
-    åpenBehandling,
+    utbetalingsperioder,
     aktivEtikett,
     kompetanser,
     utbetaltAnnetLandBeløp,
@@ -99,7 +98,7 @@ const Oppsummeringsboks = ({
             : undefined;
     };
 
-    const utbetalingsperiode = finnUtbetalingsperiodeForAktivEtikett(åpenBehandling.utbetalingsperioder);
+    const utbetalingsperiode = finnUtbetalingsperiodeForAktivEtikett(utbetalingsperioder);
 
     const utbetalingsBeløpStatusMap = finnUtbetalingsBeløpStatusMap(
         utbetalingsperiode,
