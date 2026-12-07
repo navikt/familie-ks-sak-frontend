@@ -1,5 +1,5 @@
 import type { BarnehagebarnRequestParams } from '@typer/barnehagebarn';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { FagsakId } from '@typer/fagsak';
 
 function personQueryKey(ident: string | undefined) {
@@ -10,12 +10,12 @@ function fagsakQueryKey(fagsakId: FagsakId | undefined) {
     return ['fagsak', fagsakId] as const;
 }
 
-function behandlingQueryKey(behandlingEllerId: IBehandling | number | undefined) {
+function behandlingQueryKey(behandlingEllerId: IBehandling | BehandlingId | undefined) {
     const behandlingId = typeof behandlingEllerId === 'object' ? behandlingEllerId.behandlingId : behandlingEllerId;
     return ['behandling', behandlingId] as const;
 }
 
-function vedtaksperioderQueryKey(behandlingId: number) {
+function vedtaksperioderQueryKey(behandlingId: BehandlingId) {
     return [...behandlingQueryKey(behandlingId), 'vedtaksperioder'] as const;
 }
 
@@ -69,46 +69,46 @@ export const queryKeys = {
 
     // Behandling
     behandling: behandlingQueryKey,
-    brevmottakere: (behandlingEllerId: IBehandling | number) => {
+    brevmottakere: (behandlingEllerId: IBehandling | BehandlingId) => {
         return [...behandlingQueryKey(behandlingEllerId), 'brevmottakere'] as const;
     },
-    feilutbetaltValuta: (behandlingId: number) => {
+    feilutbetaltValuta: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'feilutbetalt-valuta'] as const;
     },
-    historikkinnslag: (behandlingId: number) => {
+    historikkinnslag: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'historikkinnslag'] as const;
     },
-    korrigertEtterbetaling: (behandlingId: number) => {
+    korrigertEtterbetaling: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'korrigert-etterbetaling'] as const;
     },
-    korrigertVedtak: (behandlingId: number) => {
+    korrigertVedtak: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'korrigert-vedtak'] as const;
     },
-    personerMedUgyldigEtterbetalingsperiode: (behandlingId: number) => {
+    personerMedUgyldigEtterbetalingsperiode: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'personer-med-ugyldig-etterbetalingsperiode'] as const;
     },
-    refusjonEøs: (behandlingId: number) => {
+    refusjonEøs: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'refusjon-eos'] as const;
     },
-    sammensattKontrollsak: (behandlingId: number) => {
+    sammensattKontrollsak: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'sammensatt-kontrollsak'] as const;
     },
-    simulering: (behandlingId: number) => {
+    simulering: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'simulering'] as const;
     },
-    tilbakekreving: (behandlingId: number) => {
+    tilbakekreving: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'tilbakekreving'] as const;
     },
-    totrinnskontroll: (behandlingId: number) => {
+    totrinnskontroll: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'totrinnskontroll'] as const;
     },
-    vedtak: (behandlingId: number) => {
+    vedtak: (behandlingId: BehandlingId) => {
         return [...behandlingQueryKey(behandlingId), 'vedtak'] as const;
     },
 
     // Vedtaksperioder
     vedtaksperioder: vedtaksperioderQueryKey,
-    genererteBrevbegrunnelser: (behandlingId: number, vedtaksperiodeId: number) => {
+    genererteBrevbegrunnelser: (behandlingId: BehandlingId, vedtaksperiodeId: number) => {
         return [...vedtaksperioderQueryKey(behandlingId), vedtaksperiodeId, 'genererte-brevbegrunnelser'] as const;
     },
 };
