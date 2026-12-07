@@ -1,7 +1,7 @@
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-
+import type { BehandlingId } from '@typer/behandling';
 import {
     type OpprettForhåndsvisTilbakekrevingVarselbrevRequest,
     opprettForhåndsvisbarTilbakekrevingVarselbrev,
@@ -9,7 +9,7 @@ import {
 import { opprettPdfBlob } from '../utils/blob';
 
 interface MutationParameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     payload: OpprettForhåndsvisTilbakekrevingVarselbrevRequest;
 }
 

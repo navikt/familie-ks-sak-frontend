@@ -1,6 +1,6 @@
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-
+import type { BehandlingId } from '@typer/behandling';
 import { type KorrigerEtterbetalingPayload, korrigerEtterbetaling } from '../api/korrigerEtterbetaling';
 import type { IRestKorrigertEtterbetaling } from '../typer/vedtak';
 
@@ -10,7 +10,7 @@ type Options = Omit<
 >;
 
 interface KorrigerEtterbetalingParameters extends KorrigerEtterbetalingPayload {
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export function useKorrigerEtterbetaling(options?: Options) {

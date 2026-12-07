@@ -1,12 +1,12 @@
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
-
 import { slettFeilutbetaltValuta } from '../api/slettFeilutbetaltValuta';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     feilutbetaltValutaId: number;
 }
 

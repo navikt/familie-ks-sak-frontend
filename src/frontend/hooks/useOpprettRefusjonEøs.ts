@@ -1,11 +1,11 @@
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
-
 import { type OpprettRefusjonEøsPayload, opprettRefusjonEøs } from '../api/opprettRefusjonEøs';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     payload: OpprettRefusjonEøsPayload;
 }
 

@@ -1,11 +1,11 @@
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-
+import type { BehandlingId } from '@typer/behandling';
 import { oppdaterRegisteropplysninger } from '../api/oppdaterRegisteropplysninger';
 import type { IBehandling } from '../typer/behandling';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     påvirkerSystemLaster?: boolean;
 }
 
