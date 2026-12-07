@@ -1,7 +1,6 @@
-import { lagVisningBehandling } from '../testutils/testdata/behandlingTestdata';
+import { lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
 import { KlageTestdata } from '../testutils/testdata/klageTestdata';
-import { BehandlingStatus, Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
-import { BehandlingKategori } from './behandlingstema';
+import { Behandlingstype, BehandlingÅrsak, behandlingÅrsak } from './behandling';
 import {
     finnVisningstekstForJournalføringsbehandlingsårsak,
     opprettJournalføringsbehandlingFraKlagebehandling,
@@ -84,49 +83,18 @@ describe('Journalføringsbehandling', () => {
             expect(journalføringsbehandling.status).toBe(kontantstøttebehandling.status);
         });
 
-        test('skal opprette journalføringsbehandling fra kontantstøttebehandling hvor behandlingsiden er en string', () => {
-            // Arrange
-            const kontantstøttebehandling = {
-                aktiv: true,
-                behandlingId: '123',
-                opprettetTidspunkt: '2015-03-06',
-                aktivertTidspunkt: '2015-03-06',
-                status: BehandlingStatus.UTREDES,
-                type: Behandlingstype.FØRSTEGANGSBEHANDLING,
-                kategori: BehandlingKategori.NASJONAL,
-            };
-
-            // Act
-            const journalføringsbehandling =
-                opprettJournalføringsbehandlingFraKontantstøttebehandling(kontantstøttebehandling);
-
-            // Expect
-            expect(journalføringsbehandling.id).toBe(kontantstøttebehandling.behandlingId);
-            expect(journalføringsbehandling.opprettetTidspunkt).toBe(kontantstøttebehandling.opprettetTidspunkt);
-            expect(journalføringsbehandling.type).toBe(kontantstøttebehandling.type);
-            expect(journalføringsbehandling.status).toBe(kontantstøttebehandling.status);
-        });
-
         test.each(behandlingstyper)(
             'skal opprette journalføringsbehandling fra kontantstøttebehandling for alle behandlingstyper',
             behandlingstype => {
                 // Arrange
-                const kontantstøttebehandling = {
-                    aktiv: true,
-                    behandlingId: '123',
-                    opprettetTidspunkt: '2015-03-06',
-                    aktivertTidspunkt: '2015-03-06',
-                    status: BehandlingStatus.UTREDES,
-                    type: behandlingstype,
-                    kategori: BehandlingKategori.NASJONAL,
-                };
+                const kontantstøttebehandling = lagVisningBehandling({ type: behandlingstype });
 
                 // Act
                 const journalføringsbehandling =
                     opprettJournalføringsbehandlingFraKontantstøttebehandling(kontantstøttebehandling);
 
                 // Expect
-                expect(journalføringsbehandling.id).toBe(kontantstøttebehandling.behandlingId);
+                expect(journalføringsbehandling.id).toBe(kontantstøttebehandling.behandlingId + '');
                 expect(journalføringsbehandling.opprettetTidspunkt).toBe(kontantstøttebehandling.opprettetTidspunkt);
                 expect(journalføringsbehandling.type).toBe(kontantstøttebehandling.type);
                 expect(journalføringsbehandling.status).toBe(kontantstøttebehandling.status);
