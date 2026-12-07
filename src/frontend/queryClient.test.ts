@@ -1,15 +1,15 @@
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { QueryClient, type QueryKey } from '@tanstack/react-query';
-import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
-import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
+import { ANNEN_BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { ANNEN_FAGSAK_ID, lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { queryClient as appQueryClient, registrerQueryClientLyttere } from './queryClient';
 
 const fagsak = lagFagsak();
-const annenFagsak = lagFagsak({ id: fagsak.id + 1 });
+const annenFagsak = lagFagsak({ id: ANNEN_FAGSAK_ID });
 const behandling = lagBehandling({ fagsakId: fagsak.id });
-const annenBehandling = lagBehandling({ behandlingId: behandling.behandlingId + 1, fagsakId: annenFagsak.id });
+const annenBehandling = lagBehandling({ behandlingId: ANNEN_BEHANDLING_ID, fagsakId: annenFagsak.id });
 
 describe('queryClient', () => {
     describe('registrerQueryClientLyttere', () => {

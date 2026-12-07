@@ -9,8 +9,6 @@ import {
     type IBehandling,
 } from '@typer/behandling';
 import { BehandlingKategori } from '@typer/behandlingstema';
-import type { NoBrand } from '@typer/brand';
-import { FagsakId } from '@typer/fagsak';
 import { FAGSAK_ID } from './fagsakTestdata';
 
 export const BEHANDLING_ID = BehandlingId.fra(1);
@@ -31,9 +29,10 @@ export function lagVisningBehandling(visningBehandling?: Partial<VisningBehandli
     };
 }
 
-export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): IBehandling {
-    const { behandlingId = BEHANDLING_ID, fagsakId = FAGSAK_ID, ...resten } = behandling;
+export function lagBehandling(behandling: Partial<IBehandling> = {}): IBehandling {
     return {
+        behandlingId: BEHANDLING_ID,
+        fagsakId: FAGSAK_ID,
         arbeidsfordelingPåBehandling: {
             behandlendeEnhetId: '4833',
             behandlendeEnhetNavn: 'Oslo',
@@ -63,9 +62,7 @@ export function lagBehandling(behandling: Partial<NoBrand<IBehandling>> = {}): I
         valutakurser: [],
         sisteVedtaksperiodeVisningDato: undefined,
         manglendeSvalbardmerking: [],
-        ...resten,
-        behandlingId: BehandlingId.fra(behandlingId),
-        fagsakId: FagsakId.fra(fagsakId),
+        ...behandling,
     };
 }
 
