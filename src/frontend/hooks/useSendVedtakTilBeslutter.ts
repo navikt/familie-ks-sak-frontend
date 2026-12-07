@@ -1,10 +1,10 @@
 import { sendVedtakTilBeslutter } from '@api/sendVedtakTilBeslutter';
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     behandlendeEnhet: string;
 }
 

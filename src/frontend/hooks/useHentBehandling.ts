@@ -3,7 +3,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { useQuery } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import { type IGrunnlagPerson, PersonType } from '@typer/person';
 import { useCallback } from 'react';
 
@@ -62,7 +62,7 @@ function obfuskerBehandling(behandling: IBehandling): IBehandling {
     };
 }
 
-export function useHentBehandling(behandlingId: number | undefined) {
+export function useHentBehandling(behandlingId: BehandlingId | undefined) {
     const skalObfuskereData = useSkalObfuskereData();
 
     const obfuskerHvisAktivert = useCallback(

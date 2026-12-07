@@ -1,12 +1,12 @@
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
-
 import { slettRefusjonEøs } from '../api/slettRefusjonEøs';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     refusjonEøsId: number;
 }
 

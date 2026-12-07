@@ -1,11 +1,11 @@
 import { oppdaterEndretUtbetalingAndel } from '@api/oppdaterEndretUtbetalingAndel';
 import { mutationKeys } from '@hooks/keys/mutationKeys';
 import { type DefaultError, type UseMutationOptions, useMutation } from '@tanstack/react-query';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     endretUtbetalingAndelId?: number;
 }
 
