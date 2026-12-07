@@ -1,4 +1,4 @@
-import { ActionMenu } from '@navikt/ds-react/ActionMenu';
+import { ActionMenu } from '@navikt/ds-react';
 
 interface Props {
     åpneModal: () => void;
