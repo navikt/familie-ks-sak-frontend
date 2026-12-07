@@ -44,9 +44,9 @@
     "dependencies": {
         "@dotenvx/dotenvx": "2.38.2",
         "@nais/apm": "0.7.3",
-        "@navikt/aksel-icons": "8.22.1",
-        "@navikt/ds-css": "8.22.1",
-        "@navikt/ds-react": "8.22.1",
+        "@navikt/aksel-icons": "8.23.2",
+        "@navikt/ds-css": "8.23.2",
+        "@navikt/ds-react": "8.23.2",
         "@navikt/familie-backend": "11.0.4",
         "@navikt/familie-form-elements": "23.0.0",
         "@navikt/familie-header": "18.0.0",
