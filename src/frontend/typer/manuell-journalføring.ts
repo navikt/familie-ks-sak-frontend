@@ -55,7 +55,7 @@ export enum JournalpostTittel {
 
 export const BrevkodeMap = new Map<string | undefined, string>([
     [JournalpostTittel.SØKNAD_OM_KONTANTSTØTTE.toString(), 'NAV 34-00.08'],
-    [JournalpostTittel.ETTERSENDELSE_TIL_SØKNAD_OM_KONTANTSTØTTE.toString(), 'NAVe 33-00.08'],
+    [JournalpostTittel.ETTERSENDELSE_TIL_SØKNAD_OM_KONTANTSTØTTE.toString(), 'NAVe 34-00.08'],
     [JournalpostTittel.TILLEGGSSKJEMA_EØS.toString(), 'NAV 34-00.15'],
 ]);
 
