@@ -1,4 +1,5 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
+import type { BehandlingId } from '@typer/behandling';
 
 import { RessursResolver } from '../utils/ressursResolver';
 
@@ -8,7 +9,7 @@ export interface OpprettForhåndsvisTilbakekrevingVarselbrevRequest {
 
 export async function opprettForhåndsvisbarTilbakekrevingVarselbrev(
     request: FamilieRequest,
-    behandlingId: number,
+    behandlingId: BehandlingId,
     payload: OpprettForhåndsvisTilbakekrevingVarselbrevRequest
 ) {
     const ressurs = await request<OpprettForhåndsvisTilbakekrevingVarselbrevRequest, string>({

@@ -1,8 +1,8 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 export async function slettEndretUtbetalingAndel(
-    behandlingId: number,
+    behandlingId: BehandlingId,
     endretUtbetalingAndelId: number
 ): Promise<IBehandling> {
     return apiClient.delete<undefined, IBehandling>({

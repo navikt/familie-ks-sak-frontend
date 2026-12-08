@@ -1,17 +1,17 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
 
-import type { IBehandling } from '../typer/behandling';
+import type { BehandlingId, IBehandling } from '../typer/behandling';
 import { RessursResolver } from '../utils/ressursResolver';
 
 export interface OppdaterEndringstidspunktPayload {
     overstyrtEndringstidspunkt: string;
-    behandlingId: number;
+    behandlingId: BehandlingId;
 }
 
 export async function oppdaterEndringstidspunkt(
     request: FamilieRequest,
     endringstidspunkt: string,
-    behandlingId: number
+    behandlingId: BehandlingId
 ) {
     const ressurs = await request<OppdaterEndringstidspunktPayload, IBehandling>({
         method: 'PUT',

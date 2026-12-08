@@ -1,7 +1,8 @@
 import { apiClient } from '@api/client/apiClient';
+import type { BehandlingId } from '@typer/behandling';
 
 interface PathParams {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     urlSegment: 'forhaandsvis-og-lagre-vedtaksbrev' | 'forhaandsvis-vedtaksbrev';
 }
 
