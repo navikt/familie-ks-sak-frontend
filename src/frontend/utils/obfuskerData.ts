@@ -1,25 +1,7 @@
-import type { IBehandling } from '../typer/behandling';
+import type { Utbetalingsperiode } from '@typer/utbetalingsperiode';
+
 import { FagsakDeltagerRolle, type IFagsakDeltager } from '../typer/fagsakdeltager';
 import { type IGrunnlagPerson, PersonType } from '../typer/person';
-import type { Utbetalingsperiode } from '../typer/utbetalingsperiode';
-
-export const obfuskerBehandling = (behandling: IBehandling) => {
-    let indeks = 1;
-    behandling.søknadsgrunnlag?.barnaMedOpplysninger?.sort(sammenlignFødselsdato).forEach(barn => {
-        barn.navn = '[' + indeks++ + '] Barn Barnesen';
-    });
-    indeks = 1;
-    behandling.personer?.sort(sammenlignFødselsdato).forEach(person => {
-        if (person.type === PersonType.BARN) {
-            person.navn = '[' + indeks++ + '] Barn Barnesen';
-        } else {
-            person.navn = 'Søker Søkersen';
-        }
-        person.registerhistorikk?.bostedsadresse.forEach(adresse => {
-            adresse.verdi = 'Adresseveien 1';
-        });
-    });
-};
 
 export function obfuskerUtbetalingsperioder(utbetalingsperioder: Utbetalingsperiode[]): Utbetalingsperiode[] {
     return utbetalingsperioder.map(utbetalingsperiode => {

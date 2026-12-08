@@ -47,10 +47,7 @@ describe('useHentUtbetalingsperioder', () => {
                 lagGrunnlagPerson({ navn: 'Yngste barn', type: PersonType.BARN, fødselsdato: '2024-01-01' }),
             ].map(person => lagUtbetalingsperiodeDetalj({ person })),
         });
-        vi.mocked(hentUtbetalingsperioder).mockResolvedValue([
-            utbetalingsperiode,
-            { ...utbetalingsperiode, periodeFom: '2025-02-01' },
-        ]);
+        vi.mocked(hentUtbetalingsperioder).mockResolvedValue([utbetalingsperiode, utbetalingsperiode]);
         vi.mocked(useSkalObfuskereData).mockReturnValue(true);
 
         // Act
