@@ -1,5 +1,5 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 import type { UtenlandskPeriodeBeløpIntervall } from '@typer/eøsPerioder';
 
 export interface OppdaterUtenlandskPeriodeBeløpPayload {
@@ -14,7 +14,7 @@ export interface OppdaterUtenlandskPeriodeBeløpPayload {
 
 export async function oppdaterUtenlandskPeriodeBeløp(
     payload: OppdaterUtenlandskPeriodeBeløpPayload,
-    behandlingId: number
+    behandlingId: BehandlingId
 ) {
     return apiClient.put<OppdaterUtenlandskPeriodeBeløpPayload, IBehandling>({
         data: payload,
@@ -22,7 +22,7 @@ export async function oppdaterUtenlandskPeriodeBeløp(
     });
 }
 
-export async function slettUtenlandskPeriodeBeløp(behandlingId: number, utenlandskPeriodeBeløpId: number) {
+export async function slettUtenlandskPeriodeBeløp(behandlingId: BehandlingId, utenlandskPeriodeBeløpId: number) {
     return apiClient.delete<void, IBehandling>({
         url: `/familie-ks-sak/api/differanseberegning/utenlandskperidebeløp/${behandlingId}/${utenlandskPeriodeBeløpId}`,
     });

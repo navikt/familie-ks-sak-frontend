@@ -1,4 +1,5 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestRefusjonEøs } from '@typer/refusjon-eøs';
 
 import { RessursResolver } from '../utils/ressursResolver';
@@ -13,7 +14,7 @@ export interface OppdaterRefusjonEøsPayload {
 
 export async function oppdaterRefusjonEøs(
     request: FamilieRequest,
-    behandlingId: number,
+    behandlingId: BehandlingId,
     refusjonEøsId: number,
     payload: OppdaterRefusjonEøsPayload
 ) {

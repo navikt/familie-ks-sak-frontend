@@ -1,7 +1,7 @@
 import { apiClient } from '@api/client/apiClient';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
-export async function opprettEndretUtbetalingAndel(behandlingId: number): Promise<IBehandling> {
+export async function opprettEndretUtbetalingAndel(behandlingId: BehandlingId): Promise<IBehandling> {
     return apiClient.post<Record<string, never>, IBehandling>({
         data: {},
         url: `/familie-ks-sak/api/endretutbetalingandel/${behandlingId}`,

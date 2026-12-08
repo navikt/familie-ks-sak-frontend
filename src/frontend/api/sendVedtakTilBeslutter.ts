@@ -1,10 +1,10 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
-import type { IBehandling } from '@typer/behandling';
+import type { BehandlingId, IBehandling } from '@typer/behandling';
 
 import { RessursResolver } from '../utils/ressursResolver';
 
 interface Parameters {
-    behandlingId: number;
+    behandlingId: BehandlingId;
     behandlendeEnhet: string;
 }
 

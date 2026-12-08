@@ -1,4 +1,5 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
+import type { BehandlingId } from '@typer/behandling';
 
 import type { IRestKorrigertEtterbetaling } from '../typer/vedtak';
 import { RessursResolver } from '../utils/ressursResolver';
@@ -12,7 +13,7 @@ export interface KorrigerEtterbetalingPayload {
 export async function korrigerEtterbetaling(
     request: FamilieRequest,
     payload: KorrigerEtterbetalingPayload,
-    behandlingId: number
+    behandlingId: BehandlingId
 ) {
     const ressurs = await request<KorrigerEtterbetalingPayload, IRestKorrigertEtterbetaling>({
         data: payload,

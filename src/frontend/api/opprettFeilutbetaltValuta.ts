@@ -1,4 +1,5 @@
 import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
+import type { BehandlingId } from '@typer/behandling';
 import type { IRestFeilutbetaltValuta } from '@typer/eøs-feilutbetalt-valuta';
 
 import { RessursResolver } from '../utils/ressursResolver';
@@ -11,7 +12,7 @@ export interface OpprettFeilutbetaltValutaPayload {
 
 export async function opprettFeilutbetaltValuta(
     request: FamilieRequest,
-    behandlingId: number,
+    behandlingId: BehandlingId,
     payload: OpprettFeilutbetaltValutaPayload
 ) {
     const ressurs = await request<OpprettFeilutbetaltValutaPayload, IRestFeilutbetaltValuta[]>({
