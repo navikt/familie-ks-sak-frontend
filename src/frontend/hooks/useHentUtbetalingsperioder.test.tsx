@@ -68,7 +68,7 @@ describe('useHentUtbetalingsperioder', () => {
         ]);
     });
 
-    test('Skal håndtere feil', async () => {
+    test('setter isError ved feil fra api-funksjon', async () => {
         // Arrange
         vi.mocked(hentUtbetalingsperioder).mockRejectedValue(new Error('Noe gikk galt'));
 

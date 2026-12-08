@@ -27,7 +27,7 @@ export function obfuskerUtbetalingsperioder(utbetalingsperioder: Utbetalingsperi
         return {
             ...utbetalingsperiode,
             utbetalingsperiodeDetaljer: utbetalingsperiode.utbetalingsperiodeDetaljer
-                ?.toSorted(sammenlignFødselsdato)
+                .toSorted(sammenlignFødselsdato)
                 .map(detalj => ({
                     ...detalj,
                     person: {
