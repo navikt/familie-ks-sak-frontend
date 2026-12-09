@@ -1,8 +1,12 @@
 import { byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import type { IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
 import { BegrunnelseType } from '@typer/vedtak';
 import { HttpResponse, http } from 'msw';
 
 export const endretUtbetalingAndelHandlers = [
+    http.get<{ behandlingId: string }>('/familie-ks-sak/api/endretutbetalingandel/behandling/:behandlingId', () => {
+        return HttpResponse.json(byggSuksessRessurs<IRestEndretUtbetalingAndel[]>([]));
+    }),
     http.get('/familie-ks-sak/api/endretutbetalingandel/endret-utbetaling-vedtaksbegrunnelser', () =>
         HttpResponse.json(
             byggSuksessRessurs(
