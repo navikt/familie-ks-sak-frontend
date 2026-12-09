@@ -56,7 +56,7 @@ export function BrevmottakerDialogBehandling() {
 
     return (
         <Dialog open={true} onOpenChange={onLukkDialog}>
-            <Dialog.Popup width={'40rem'}>
+            <Dialog.Popup width={'40rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Brevmottaker</Dialog.Title>
                 </Dialog.Header>
