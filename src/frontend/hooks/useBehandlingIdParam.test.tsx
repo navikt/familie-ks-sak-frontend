@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import type { PropsWithChildren } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -54,9 +55,8 @@ describe('useBehandlingIdParam', () => {
     );
 
     it('skal returnere undefined for URL sti uten behandlingId', () => {
-        const fagsakId = '1234';
         const { result } = renderHook(() => useBehandlingIdParam(), {
-            wrapper: Router(`/fagsak/${fagsakId}`),
+            wrapper: Router(`/fagsak/${FAGSAK_ID}`),
         });
         expect(result.current).toEqual(undefined);
     });
