@@ -1,17 +1,10 @@
-import { apiClient } from '@api/client/apiClient';
+import { RessursStatus } from '@api/client/apiClient';
 import { opprettFagsak } from '@api/opprettFagsak';
+import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import { server } from '@testutils/mocks/node';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
-import { afterEach, describe, expect, test, vi } from 'vitest';
-
-vi.mock('@api/client/apiClient', () => ({
-    apiClient: {
-        post: vi.fn(),
-    },
-}));
-
-afterEach(() => {
-    vi.clearAllMocks();
-});
+import { HttpResponse, http } from 'msw';
+import { describe, expect, test } from 'vitest';
 
 const payload = { personIdent: '12345678910' };
 
@@ -20,29 +13,38 @@ describe('opprettFagsak', () => {
         // Arrange
         const fagsak = lagFagsak();
 
-        vi.mocked(apiClient.post).mockResolvedValueOnce(fagsak);
+        let mottattPayload: unknown;
+
+        server.use(
+            http.post('/familie-ks-sak/api/fagsaker', async ({ request }) => {
+                mottattPayload = await request.json();
+                return HttpResponse.json(byggSuksessRessurs(fagsak));
+            })
+        );
 
         // Act
         const resultat = await opprettFagsak(payload);
 
         // Assert
-        expect(apiClient.post).toHaveBeenCalledExactlyOnceWith({
-            url: '/familie-ks-sak/api/fagsaker',
-            data: payload,
-        });
-        expect(resultat).toBe(fagsak);
+        expect(mottattPayload).toEqual(payload);
+        expect(resultat).toEqual(fagsak);
     });
 
-    test('skal kaste videre feilen dersom kallet feiler', async () => {
+    test('skal kaste ApiFeil når backend svarer med feilet ressurs', async () => {
         // Arrange
-        const feil = new Error('Noe gikk galt');
-
-        vi.mocked(apiClient.post).mockRejectedValueOnce(feil);
+        server.use(
+            http.post('/familie-ks-sak/api/fagsaker', () => HttpResponse.json(byggFeiletRessurs('Noe gikk galt')))
+        );
 
         // Act
         const resultat = opprettFagsak(payload);
 
         // Assert
-        await expect(resultat).rejects.toBe(feil);
+        await expect(resultat).rejects.toMatchObject({
+            name: 'ApiFeil',
+            message: 'Noe gikk galt',
+            status: 200,
+            ressursStatus: RessursStatus.FEILET,
+        });
     });
 });

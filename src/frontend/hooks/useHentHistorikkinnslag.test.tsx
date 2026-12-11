@@ -1,47 +1,50 @@
-import { hentHistorikkinnslag } from '@api/hentHistorikkinnslag';
-import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import { renderHook, waitFor } from '@testing-library/react';
+import { skruPåAlleToggles } from '@testutils/mocks/handlers/featureToggleHandlers';
+import { server } from '@testutils/mocks/node';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagHistorikkinnslagDto } from '@testutils/testdata/historikkinnslagTestdata';
-import { lagTestQueryClient } from '@testutils/testrender';
+import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
+import { TestProviders } from '@testutils/testrender';
+import { FeatureToggle } from '@typer/featureToggles';
 import { LoggType } from '@typer/logg';
+import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 import { useHentHistorikkinnslag } from './useHentHistorikkinnslag';
-import { useSkalObfuskereData } from './useSkalObfuskereData';
 
-vi.mock('@api/hentHistorikkinnslag');
-vi.mock('@hooks/useSkalObfuskereData');
+const VEILEDER_GRUPPE = '71f503a2-c28f-4394-a05a-8da263ceca4a';
 
-let queryClient: QueryClient;
+const saksbehandlerUtenSkrivetilgang = lagSaksbehandler({ groups: [VEILEDER_GRUPPE], harSkrivetilgang: false });
 
 function Wrapper({ children }: PropsWithChildren) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    return (
+        <TestProviders
+            featureToggles={{ ...skruPåAlleToggles(), [FeatureToggle.skalObfuskereData]: true }}
+            saksbehandler={saksbehandlerUtenSkrivetilgang}
+        >
+            {children}
+        </TestProviders>
+    );
 }
-
-beforeEach(() => {
-    queryClient = lagTestQueryClient();
-    vi.mocked(useSkalObfuskereData).mockReturnValue(false);
-});
-
-afterEach(() => {
-    vi.clearAllMocks();
-});
 
 describe('useHentHistorikkinnslag', () => {
     test('skal hente historikkinnslag for behandlingen og mappe dem til visningsformat', async () => {
         // Arrange
         const { behandlingId } = lagBehandling();
 
-        vi.mocked(hentHistorikkinnslag).mockResolvedValue([lagHistorikkinnslagDto({ behandlingId })]);
+        server.use(
+            http.get(`/familie-ks-sak/api/logg/${behandlingId}`, () =>
+                HttpResponse.json(byggSuksessRessurs([lagHistorikkinnslagDto({ behandlingId })]))
+            )
+        );
 
         // Act
-        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), { wrapper: Wrapper });
+        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), { wrapper: TestProviders });
 
         // Assert
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(hentHistorikkinnslag).toHaveBeenCalledExactlyOnceWith(behandlingId);
         expect(result.current.data).toEqual([
             {
                 id: '1',
@@ -58,17 +61,25 @@ describe('useHentHistorikkinnslag', () => {
         // Arrange
         const { behandlingId } = lagBehandling();
 
-        vi.mocked(hentHistorikkinnslag).mockResolvedValue([
-            lagHistorikkinnslagDto({ behandlingId, id: 1 }),
-            lagHistorikkinnslagDto({
-                behandlingId,
-                id: 2,
-                type: LoggType.BEHANDLING_OPPRETTET,
-                tekst: 'Behandlingen er opprettet',
-            }),
-        ]);
-
-        vi.mocked(useSkalObfuskereData).mockReturnValue(true);
+        server.use(
+            http.get('/user/profile', () => HttpResponse.json(saksbehandlerUtenSkrivetilgang)),
+            http.get(`/familie-ks-sak/api/logg/${behandlingId}`, () =>
+                HttpResponse.json(
+                    byggSuksessRessurs([
+                        lagHistorikkinnslagDto({
+                            id: 1,
+                            behandlingId,
+                        }),
+                        lagHistorikkinnslagDto({
+                            id: 2,
+                            behandlingId,
+                            type: LoggType.BEHANDLING_OPPRETTET,
+                            tekst: 'Behandlingen er opprettet',
+                        }),
+                    ])
+                )
+            )
+        );
 
         // Act
         const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), { wrapper: Wrapper });
@@ -82,15 +93,17 @@ describe('useHentHistorikkinnslag', () => {
         // Arrange
         const { behandlingId } = lagBehandling();
 
-        const feil = new Error('Noe gikk galt');
-
-        vi.mocked(hentHistorikkinnslag).mockRejectedValue(feil);
+        server.use(
+            http.get(`/familie-ks-sak/api/logg/${behandlingId}`, () =>
+                HttpResponse.json(byggFeiletRessurs('Noe gikk galt'))
+            )
+        );
 
         // Act
-        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), { wrapper: Wrapper });
+        const { result } = renderHook(() => useHentHistorikkinnslag(behandlingId), { wrapper: TestProviders });
 
         // Assert
         await waitFor(() => expect(result.current.isError).toBe(true));
-        expect(result.current.error).toBe(feil);
+        expect(result.current.error?.message).toBe('Noe gikk galt');
     });
 });

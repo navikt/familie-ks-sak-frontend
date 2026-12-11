@@ -1,44 +1,48 @@
-import { apiClient } from '@api/client/apiClient';
+import { RessursStatus } from '@api/client/apiClient';
 import { hentFeatureToggles } from '@api/hentFeatureToggles';
+import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
+import { server } from '@testutils/mocks/node';
 import { FeatureToggle } from '@typer/featureToggles';
-import { afterEach, describe, expect, test, vi } from 'vitest';
-
-vi.mock('@api/client/apiClient', () => ({
-    apiClient: {
-        post: vi.fn(),
-    },
-}));
-
-afterEach(() => {
-    vi.clearAllMocks();
-});
+import { HttpResponse, http } from 'msw';
+import { describe, expect, test } from 'vitest';
 
 describe('hentFeatureToggles', () => {
     test('skal sende POST-forespørsel med alle feature toggles og returnere resultatet', async () => {
         // Arrange
         const featureToggles = { [FeatureToggle.kanBehandleTekniskEndring]: true };
-        vi.mocked(apiClient.post).mockResolvedValueOnce(featureToggles);
+
+        let mottattPayload: unknown;
+
+        server.use(
+            http.post('/familie-ks-sak/api/featuretoggles', async ({ request }) => {
+                mottattPayload = await request.json();
+                return HttpResponse.json(byggSuksessRessurs(featureToggles));
+            })
+        );
 
         // Act
         const resultat = await hentFeatureToggles();
 
         // Assert
-        expect(apiClient.post).toHaveBeenCalledExactlyOnceWith({
-            url: '/familie-ks-sak/api/featuretoggles',
-            data: Object.values(FeatureToggle),
-        });
-        expect(resultat).toBe(featureToggles);
+        expect(mottattPayload).toEqual(Object.values(FeatureToggle));
+        expect(resultat).toEqual(featureToggles);
     });
 
-    test('skal kaste videre feilen dersom kallet feiler', async () => {
+    test('skal kaste ApiFeil når backend svarer med feilet ressurs', async () => {
         // Arrange
-        const feil = new Error('Noe gikk galt');
-        vi.mocked(apiClient.post).mockRejectedValueOnce(feil);
+        server.use(
+            http.post('/familie-ks-sak/api/featuretoggles', () => HttpResponse.json(byggFeiletRessurs('Noe gikk galt')))
+        );
 
         // Act
         const resultat = hentFeatureToggles();
 
         // Assert
-        await expect(resultat).rejects.toBe(feil);
+        await expect(resultat).rejects.toMatchObject({
+            name: 'ApiFeil',
+            message: 'Noe gikk galt',
+            status: 200,
+            ressursStatus: RessursStatus.FEILET,
+        });
     });
 });
