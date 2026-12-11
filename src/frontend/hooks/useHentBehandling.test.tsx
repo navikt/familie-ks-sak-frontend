@@ -2,10 +2,11 @@ import { hentBehandling } from '@api/hentBehandling';
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
 import { renderHook, waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/utbetalingsperiodeTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -69,7 +70,7 @@ describe('useHentBehandling', () => {
             ],
         });
         const originalBehandling = structuredClone(behandling);
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         vi.mocked(hentBehandling).mockResolvedValue(behandling);
         vi.mocked(useSkalObfuskereData).mockReturnValue(true);
 
@@ -145,7 +146,7 @@ describe('useHentBehandling', () => {
             utbetalingsperioder: [utbetalingsperiode, { ...utbetalingsperiode, periodeFom: '2025-02-01' }],
         });
         const originalBehandling = structuredClone(behandling);
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         vi.mocked(hentBehandling).mockResolvedValue(behandling);
         vi.mocked(useSkalObfuskereData).mockReturnValue(true);
 

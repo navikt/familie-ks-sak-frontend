@@ -1,8 +1,8 @@
 import { hentTilbakekrevingsbehandlinger } from '@api/hentTilbakekrevingsbehandlinger';
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
-import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { lagTilbakekrevingbehandling } from '@testutils/testdata/tilbakekrevingTestdata';
 import { TestProviders } from '@testutils/testrender';
@@ -52,7 +52,7 @@ describe('useHentTilbakekrevingsbehandlinger', () => {
     test('skal vise systemet laster mens forespørselen er underveis', async () => {
         // Arrange
         vi.mocked(hentTilbakekrevingsbehandlinger).mockResolvedValue(tilbakekrevingsbehandlinger);
-        const queryClient = new QueryClient();
+        const queryClient = lagQueryClient();
 
         // Act
         const { result } = renderHook(() => useHentTilbakekrevingsbehandlinger(FAGSAK_ID), {

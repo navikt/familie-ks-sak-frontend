@@ -3,10 +3,11 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
 import { lagBrevmottakerBehandling } from '@testutils/testdata/brevmottakerTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { Brevmottakertype } from '@typer/brevmottaker';
 import type { Saksbehandler } from '@typer/saksbehandler';
 import { HttpResponse, http } from 'msw';
@@ -46,7 +47,7 @@ describe('useHentBrevmottakere', () => {
             )
         );
 
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         const saksbehandler = lagSaksbehandler();
 
         // Act
@@ -71,7 +72,7 @@ describe('useHentBrevmottakere', () => {
             )
         );
 
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         const saksbehandler = lagSaksbehandler();
 
         // Act
@@ -89,7 +90,7 @@ describe('useHentBrevmottakere', () => {
 
     test('skal obfuskere brevmottakere uten å endre dataene i cachen', async () => {
         // Arrange
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
         const saksbehandler = lagSaksbehandler({ groups: [VEILEDER_GRUPPE] });
 
         server.use(
