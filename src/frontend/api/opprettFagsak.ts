@@ -1,18 +1,13 @@
-import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
-
-import type { IMinimalFagsak } from '../typer/fagsak';
-import { RessursResolver } from '../utils/ressursResolver';
+import { apiClient } from '@api/client/apiClient';
+import type { IMinimalFagsak } from '@typer/fagsak';
 
 export interface OpprettFagsakPayload {
     personIdent: string;
 }
 
-export async function opprettFagsak(request: FamilieRequest, payload: OpprettFagsakPayload) {
-    const ressurs = await request<OpprettFagsakPayload, IMinimalFagsak>({
+export async function opprettFagsak(payload: OpprettFagsakPayload): Promise<IMinimalFagsak> {
+    return apiClient.post<OpprettFagsakPayload, IMinimalFagsak>({
+        url: '/familie-ks-sak/api/fagsaker',
         data: payload,
-        method: 'POST',
-        url: `/familie-ks-sak/api/fagsaker`,
-        påvirkerSystemLaster: true,
     });
-    return RessursResolver.resolveToPromise(ressurs);
 }
