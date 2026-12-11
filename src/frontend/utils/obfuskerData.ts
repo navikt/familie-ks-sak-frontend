@@ -1,34 +1,25 @@
-import type { IBehandling } from '../typer/behandling';
+import type { Utbetalingsperiode } from '@typer/utbetalingsperiode';
+
 import { FagsakDeltagerRolle, type IFagsakDeltager } from '../typer/fagsakdeltager';
 import { type IGrunnlagPerson, PersonType } from '../typer/person';
 
-export const obfuskerBehandling = (behandling: IBehandling) => {
-    let indeks = 1;
-    behandling.søknadsgrunnlag?.barnaMedOpplysninger?.sort(sammenlignFødselsdato).forEach(barn => {
-        barn.navn = '[' + indeks++ + '] Barn Barnesen';
+export function obfuskerUtbetalingsperioder(utbetalingsperioder: Utbetalingsperiode[]): Utbetalingsperiode[] {
+    return utbetalingsperioder.map(utbetalingsperiode => {
+        let indeks = 1;
+        return {
+            ...utbetalingsperiode,
+            utbetalingsperiodeDetaljer: utbetalingsperiode.utbetalingsperiodeDetaljer
+                .toSorted(sammenlignFødselsdato)
+                .map(detalj => ({
+                    ...detalj,
+                    person: {
+                        ...detalj.person,
+                        navn: detalj.person.type === PersonType.BARN ? `[${indeks++}] Barn Barnesen` : 'Søker Søkersen',
+                    },
+                })),
+        };
     });
-    indeks = 1;
-    behandling.personer?.sort(sammenlignFødselsdato).forEach(person => {
-        if (person.type === PersonType.BARN) {
-            person.navn = '[' + indeks++ + '] Barn Barnesen';
-        } else {
-            person.navn = 'Søker Søkersen';
-        }
-        person.registerhistorikk?.bostedsadresse.forEach(adresse => {
-            adresse.verdi = 'Adresseveien 1';
-        });
-    });
-    behandling.utbetalingsperioder.forEach(ubp => {
-        indeks = 1;
-        ubp.utbetalingsperiodeDetaljer?.sort(sammenlignFødselsdato).forEach(ubpd => {
-            if (ubpd.person.type === PersonType.BARN) {
-                ubpd.person.navn = '[' + indeks++ + '] Barn Barnesen';
-            } else {
-                ubpd.person.navn = 'Søker Søkersen';
-            }
-        });
-    });
-};
+}
 
 function obfuskertNavnForRolle(rolle: FagsakDeltagerRolle): string {
     switch (rolle) {
