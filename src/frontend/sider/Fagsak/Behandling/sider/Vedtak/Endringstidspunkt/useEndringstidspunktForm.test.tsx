@@ -3,9 +3,10 @@ import { byggFunksjonellFeilRessurs, byggSuksessRessurs } from '@navikt/familie-
 
 import { BehandlingProvider } from '@sider/Fagsak/Behandling/BehandlingContext';
 import { FagsakProvider } from '@sider/Fagsak/FagsakContext';
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
@@ -46,7 +47,7 @@ function Wrapper({
 }
 
 function renderUseEndringstidspunktForm(fagsak?: IMinimalFagsak, behandling?: IBehandling) {
-    const queryClient = new QueryClient();
+    const queryClient = lagQueryClient();
     const rendret = renderHook(
         () => {
             const { form, onSubmit } = useEndringstidspunktForm();
