@@ -3,6 +3,7 @@ import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsakId } from '@hooks/useFagsakId';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
+import { useHentUtbetalingsperioder } from '@hooks/useHentUtbetalingsperioder';
 import { useOppdaterBehandlingsresultat } from '@hooks/useOppdaterBehandlingsresultat';
 import { useOpprettEndretUtbetalingAndel } from '@hooks/useOpprettEndretUtbetalingAndel';
 import { useOpprettOvergangsordningAndel } from '@hooks/useOpprettOvergangsordningAndel';
@@ -40,6 +41,10 @@ const Behandlingsresultat = () => {
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
     const { data: personerMedUgyldigEtterbetalingsperiode = [] } = useHentPersonerMedUgyldigEtterbetalingsperiode(
+        behandling.behandlingId
+    );
+
+    const { data: utbetalingsperioder, error: utbetalingsperioderError } = useHentUtbetalingsperioder(
         behandling.behandlingId
     );
 
@@ -138,7 +143,17 @@ const Behandlingsresultat = () => {
             steg={BehandlingSteg.BEHANDLINGSRESULTAT}
             skalViseNesteKnapp={skalViseNesteKnapp}
         >
-            <FulltidBarnehageplassAugust2024Alert utbetalingsperioder={behandling.utbetalingsperioder} />
+            {utbetalingsperioderError && (
+                <Box marginBlock={'space-0 space-16'}>
+                    <LocalAlert status="error">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>Klarte ikke å hente utbetalingsperiodene</LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{utbetalingsperioderError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                </Box>
+            )}
+            {utbetalingsperioder && <FulltidBarnehageplassAugust2024Alert utbetalingsperioder={utbetalingsperioder} />}
             {personerMedUgyldigEtterbetalingsperiode.length > 0 && (
                 <Box marginBlock={'space-0 space-16'}>
                     <LocalAlert status="warning">
@@ -180,9 +195,9 @@ const Behandlingsresultat = () => {
                     )}
                 </HStack>
             )}
-            {aktivEtikett && (
+            {aktivEtikett && utbetalingsperioder && (
                 <Oppsummeringsboks
-                    åpenBehandling={behandling}
+                    utbetalingsperioder={utbetalingsperioder}
                     aktivEtikett={aktivEtikett}
                     kompetanser={kompetanser}
                     utbetaltAnnetLandBeløp={utbetaltAnnetLandBeløp}

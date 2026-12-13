@@ -5,7 +5,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { lagQueryClient } from '@testutils/queryClient';
 import { BEHANDLING_ID, lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
-import { lagUtbetalingsperiode, lagUtbetalingsperiodeDetalj } from '@testutils/testdata/utbetalingsperiodeTestdata';
 import { TestProviders } from '@testutils/testrender';
 import { PersonType } from '@typer/person';
 import { Målform } from '@typer/søknad';
@@ -94,7 +93,7 @@ describe('useHentBehandling', () => {
         expect(hentBehandling).toHaveBeenCalledTimes(1);
     });
 
-    test('skal obfuskere søknad, adresser og utbetalingsperioder uten å mutere originaldata', async () => {
+    test('skal obfuskere søknad og adresser uten å mutere originaldata', async () => {
         const søker = lagGrunnlagPerson({
             navn: 'Søker',
             registerhistorikk: {
@@ -120,15 +119,6 @@ describe('useHentBehandling', () => {
             type: PersonType.BARN,
             fødselsdato: '2024-01-01',
         });
-        const utbetalingsperiode = lagUtbetalingsperiode({
-            periodeFom: '2025-01-01',
-            periodeTom: undefined,
-            antallBarn: 2,
-            utbetaltPerMnd: 15000,
-            utbetalingsperiodeDetaljer: [søker, eldsteBarn, yngsteBarn].map(person =>
-                lagUtbetalingsperiodeDetalj({ person })
-            ),
-        });
         const behandling = lagBehandling({
             personer: [søker],
             søknadsgrunnlag: {
@@ -143,7 +133,6 @@ describe('useHentBehandling', () => {
                     erFolkeregistrert: true,
                 })),
             },
-            utbetalingsperioder: [utbetalingsperiode, { ...utbetalingsperiode, periodeFom: '2025-02-01' }],
         });
         const originalBehandling = structuredClone(behandling);
         const queryClient = lagQueryClient();
@@ -168,14 +157,6 @@ describe('useHentBehandling', () => {
         expect(result.current.data?.personer[0]?.registerhistorikk?.bostedsadresse).toEqual([
             { verdi: 'Adresseveien 1', fom: '2023-01-01', tom: '2023-12-31' },
             { verdi: 'Adresseveien 1', fom: '2024-01-01' },
-        ]);
-        expect(
-            result.current.data?.utbetalingsperioder.map(periode =>
-                periode.utbetalingsperiodeDetaljer.map(detalj => detalj.person.navn)
-            )
-        ).toEqual([
-            ['[1] Barn Barnesen', '[2] Barn Barnesen', 'Søker Søkersen'],
-            ['[1] Barn Barnesen', '[2] Barn Barnesen', 'Søker Søkersen'],
         ]);
         expect(behandling).toEqual(originalBehandling);
         expect(queryClient.getQueryData(queryKeys.behandling(behandling.behandlingId))).toEqual(originalBehandling);
