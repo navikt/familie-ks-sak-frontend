@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { lagDokumentInfo } from '@testutils/testdata/dokumentInfoTestdata';
 import { render } from '@testutils/testrender';
-import { DokumentTittel } from '@typer/manuell-journalføring';
+import { DokumentTittel, JournalpostTittel } from '@typer/manuell-journalføring';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { DokumentTittelFelt } from './DokumentTittelFelt';
@@ -51,6 +51,25 @@ describe('DokumentTittelFelt', () => {
         // Assert
         expect(validerOgSettFelt).toHaveBeenLastCalledWith([
             expect.objectContaining({ tittel: DokumentTittel.UTTALELSE, logiskeVedlegg }),
+        ]);
+    });
+
+    test('skal sette brevkoden for ettersendelse til søknad om kontantstøtte', async () => {
+        // Arrange
+        const dokument = lagDokumentInfo({ tittel: '' });
+        mockManuellJournalføringContext([dokument]);
+
+        const { user } = render(<DokumentTittelFelt dokumentFraSkjema={dokument} visFeilmeldinger={false} />);
+
+        // Act
+        await velgAlternativ(user, 'Dokumenttittel', JournalpostTittel.ETTERSENDELSE_TIL_SØKNAD_OM_KONTANTSTØTTE);
+
+        // Assert
+        expect(validerOgSettFelt).toHaveBeenLastCalledWith([
+            expect.objectContaining({
+                tittel: JournalpostTittel.ETTERSENDELSE_TIL_SØKNAD_OM_KONTANTSTØTTE,
+                brevkode: 'NAVe 34-00.08',
+            }),
         ]);
     });
 });

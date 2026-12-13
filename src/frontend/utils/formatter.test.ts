@@ -1,15 +1,9 @@
-import { addDays, setDefaultOptions, subDays, subYears } from 'date-fns';
-import { nb } from 'date-fns/locale';
+import { addDays, subDays, subYears } from 'date-fns';
 
 import { dateTilIsoDatoString, hentDagensDato } from './dato';
 import { formaterIdent, formaterIdenter, hentAlder, kunSiffer, sorterBarnEtterFødselsdato } from './formatter';
 
 describe('utils/formatter', () => {
-    beforeAll(() => {
-        // Setter default locale til norsk bokmål for date-fns
-        setDefaultOptions({ locale: nb });
-    });
-
     test('skal formetere en liste av indenter med to innslag', () => {
         // Arrange
         const identer = ['12345678901', '12345678902'];

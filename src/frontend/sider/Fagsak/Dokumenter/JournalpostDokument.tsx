@@ -79,7 +79,7 @@ export function JournalpostDokument({ dokument, tilgangsstyrtJournalpost }: Prop
                 </ul>
             )}
             <Dialog open={visDialog} onOpenChange={settVisDialog}>
-                <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'}>
+                <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'} closeOnOutsideClick={false}>
                     <Dialog.Header>
                         <Dialog.Title>{dokumentTittel}</Dialog.Title>
                     </Dialog.Header>

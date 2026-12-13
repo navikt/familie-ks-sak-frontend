@@ -48,7 +48,7 @@ export function ForhåndsvisBrevLenke() {
         <>
             <Link onClick={onForhåndsvisBrevClicked}>Forhåndsvis</Link>
             <Dialog open={visDialog} onOpenChange={settVisDialog}>
-                <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'}>
+                <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'} closeOnOutsideClick={false}>
                     <Dialog.Header>
                         <Dialog.Title>Forhåndsvisning av henleggelsesbrev</Dialog.Title>
                     </Dialog.Header>

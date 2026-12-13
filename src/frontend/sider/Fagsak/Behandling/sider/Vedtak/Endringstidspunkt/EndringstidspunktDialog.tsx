@@ -8,6 +8,8 @@ import { useEndringstidspunktDialogContext } from './EndringstidspunktDialogCont
 import { EndringstidspunktField } from './EndringstidspunktField';
 import { useEndringstidspunktForm } from './useEndringstidspunktForm';
 
+const FORM_ID = 'endringstidspunkt-form';
+
 function formaterDato(endringstidspunkt: string) {
     return isoStringTilFormatertString({ isoString: endringstidspunkt, tilFormat: Datoformat.DATO });
 }
@@ -38,13 +40,13 @@ export function EndringstidspunktDialog() {
 
     return (
         <Dialog open={erDialogÅpen} onOpenChange={onLukkDialog}>
-            <Dialog.Popup width={'35rem'}>
+            <Dialog.Popup width={'35rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Oppdater endringstidspunkt</Dialog.Title>
                 </Dialog.Header>
-                <FormProvider {...form}>
-                    <form onSubmit={handleSubmit(onSubmit)}>
-                        <Dialog.Body>
+                <Dialog.Body>
+                    <FormProvider {...form}>
+                        <form id={FORM_ID} onSubmit={handleSubmit(onSubmit)}>
                             <VStack gap={'space-24'}>
                                 <InlineMessage status={'info'}>
                                     Dersom du ønsker å vise perioder som er filtrert bort i vedtaksbildet, kan du
@@ -64,19 +66,19 @@ export function EndringstidspunktDialog() {
                                     <EndringstidspunktField />
                                 </Fieldset>
                             </VStack>
-                        </Dialog.Body>
-                        <Dialog.Footer>
-                            {!erLesevisning && (
-                                <Button type={'submit'} variant={'primary'} loading={isSubmitting}>
-                                    Oppdater
-                                </Button>
-                            )}
-                            <Button type={'button'} variant={'tertiary'} onClick={onLukkDialog} disabled={isSubmitting}>
-                                {erLesevisning ? 'Lukk' : 'Avbryt'}
-                            </Button>
-                        </Dialog.Footer>
-                    </form>
-                </FormProvider>
+                        </form>
+                    </FormProvider>
+                </Dialog.Body>
+                <Dialog.Footer>
+                    <Button type={'button'} variant={'tertiary'} onClick={onLukkDialog} disabled={isSubmitting}>
+                        {erLesevisning ? 'Lukk' : 'Avbryt'}
+                    </Button>
+                    {!erLesevisning && (
+                        <Button form={FORM_ID} type={'submit'} variant={'primary'} loading={isSubmitting}>
+                            Oppdater
+                        </Button>
+                    )}
+                </Dialog.Footer>
             </Dialog.Popup>
         </Dialog>
     );

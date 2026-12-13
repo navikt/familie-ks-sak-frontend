@@ -1,4 +1,6 @@
 import { renderHook } from '@testing-library/react';
+import { BEHANDLING_ID } from '@testutils/testdata/behandlingTestdata';
+import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import type { PropsWithChildren } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -20,11 +22,10 @@ function Router(entry: string) {
 
 describe('useFagsakIdParam', () => {
     it('skal returnere fagsakId for gyldig URL sti', () => {
-        const fagsakId = 1234;
         const { result } = renderHook(() => useFagsakIdParam(), {
-            wrapper: Router(`/fagsak/${fagsakId}`),
+            wrapper: Router(`/fagsak/${FAGSAK_ID}`),
         });
-        expect(result.current).toEqual(fagsakId);
+        expect(result.current).toEqual(FAGSAK_ID);
     });
 
     it('skal returnere undefined of fagsakId er undefined', () => {
@@ -54,9 +55,8 @@ describe('useFagsakIdParam', () => {
     );
 
     it('skal returnere undefined for URL sti uten fagsakid', () => {
-        const behandlingId = '1234';
         const { result } = renderHook(() => useFagsakIdParam(), {
-            wrapper: Router(`/behandling/${behandlingId}`),
+            wrapper: Router(`/behandling/${BEHANDLING_ID}`),
         });
         expect(result.current).toEqual(undefined);
     });

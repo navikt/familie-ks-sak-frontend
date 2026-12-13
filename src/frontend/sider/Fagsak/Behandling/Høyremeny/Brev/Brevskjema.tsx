@@ -115,7 +115,7 @@ export const Brevskjema = ({ onSubmitSuccess }: IProps) => {
                             Forhåndsvis
                         </Button>
                         <Dialog open={visForhåndsvisningDialog} onOpenChange={settVisForhåndsvisningDialog}>
-                            <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'}>
+                            <Dialog.Popup width={'max(100rem, 60vw)'} height={'80vh'} closeOnOutsideClick={false}>
                                 <Dialog.Header>
                                     <Dialog.Title>Forhåndsvisning av brev</Dialog.Title>
                                 </Dialog.Header>

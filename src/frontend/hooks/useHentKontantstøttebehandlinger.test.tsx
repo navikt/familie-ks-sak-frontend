@@ -2,8 +2,8 @@ import { hentKontantstøtteBehandlinger } from '@api/hentKontantstøtteBehandlin
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { MetaKey } from '@hooks/meta/metaKey';
 import type { VisningBehandling } from '@sider/Fagsak/Saksoversikt/visningBehandling';
-import { QueryClient } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagVisningBehandling } from '@testutils/testdata/behandlingTestdata';
 import { FAGSAK_ID } from '@testutils/testdata/fagsakTestdata';
 import { TestProviders } from '@testutils/testrender';
@@ -52,7 +52,7 @@ describe('useHentKontantstøttebehandlinger', () => {
     test('skal vise systemet laster mens forespørselen er underveis', async () => {
         // Arrange
         vi.mocked(hentKontantstøtteBehandlinger).mockResolvedValue(behandlinger);
-        const queryClient = new QueryClient();
+        const queryClient = lagQueryClient();
 
         // Act
         const { result } = renderHook(() => useHentKontantstøttebehandlinger(FAGSAK_ID), {
