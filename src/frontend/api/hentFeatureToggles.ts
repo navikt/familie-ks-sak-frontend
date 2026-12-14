@@ -1,14 +1,9 @@
-import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
+import { apiClient } from '@api/client/apiClient';
+import { FeatureToggle, type FeatureToggles } from '@typer/featureToggles';
 
-import { FeatureToggle, type FeatureToggles } from '../typer/featureToggles';
-import { RessursResolver } from '../utils/ressursResolver';
-
-export async function hentFeatureToggles(request: FamilieRequest, påvirkerSystemLaster: boolean = true) {
-    const ressurs = await request<string[], FeatureToggles>({
-        method: 'POST',
+export async function hentFeatureToggles(): Promise<FeatureToggles> {
+    return apiClient.post<FeatureToggle[], FeatureToggles>({
         url: '/familie-ks-sak/api/featuretoggles',
         data: Object.values(FeatureToggle),
-        påvirkerSystemLaster,
     });
-    return RessursResolver.resolveToPromise(ressurs);
 }

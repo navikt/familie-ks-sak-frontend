@@ -4,12 +4,13 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
 import { lagEndretUtbetalingAndel } from '@testutils/testdata/endretUtbetalingAndelTestdata';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagSaksbehandler } from '@testutils/testdata/saksbehandlerTestdata';
-import { lagTestQueryClient, render, TestProviders } from '@testutils/testrender';
+import { render, TestProviders } from '@testutils/testrender';
 import { BehandlingSteg, type IBehandling } from '@typer/behandling';
 import { PersonType } from '@typer/person';
 import { IEndretUtbetalingAndelÅrsak, type IRestEndretUtbetalingAndel } from '@typer/utbetalingAndel';
@@ -48,7 +49,7 @@ function Wrapper({ queryClient, children }: { queryClient: QueryClient; children
     );
 }
 
-function renderBehandlingsresultat(queryClient = lagTestQueryClient()) {
+function renderBehandlingsresultat(queryClient = lagQueryClient()) {
     return render(<Behandlingsresultat />, {
         wrapper: ({ children }) => <Wrapper queryClient={queryClient}>{children}</Wrapper>,
     });
@@ -91,7 +92,7 @@ describe('Behandlingsresultat', () => {
     test('skal ikke vise tabellen når behandlingen ikke har endrede utbetalingsperioder', async () => {
         // Arrange
         mockEndretUtbetalingAndeler([]);
-        const queryClient = lagTestQueryClient();
+        const queryClient = lagQueryClient();
 
         // Act
         const { screen } = renderBehandlingsresultat(queryClient);

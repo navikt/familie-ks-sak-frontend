@@ -1,8 +1,6 @@
-import type { FamilieRequest } from '@navikt/familie-http/dist/HttpProvider';
-
-import type { BehandlerRolle, BehandlingId } from '../typer/behandling';
-import type { LoggType } from '../typer/logg';
-import { RessursResolver } from '../utils/ressursResolver';
+import { apiClient } from '@api/client/apiClient';
+import type { BehandlerRolle, BehandlingId } from '@typer/behandling';
+import type { LoggType } from '@typer/logg';
 
 export interface HistorikkinnslagDto {
     id: number;
@@ -15,10 +13,8 @@ export interface HistorikkinnslagDto {
     tekst: string;
 }
 
-export async function hentHistorikkinnslag(request: FamilieRequest, behandlingId: BehandlingId) {
-    const ressurs = await request<void, HistorikkinnslagDto[]>({
-        method: 'GET',
+export async function hentHistorikkinnslag(behandlingId: BehandlingId): Promise<HistorikkinnslagDto[]> {
+    return apiClient.get<void, HistorikkinnslagDto[]>({
         url: `/familie-ks-sak/api/logg/${behandlingId}`,
     });
-    return RessursResolver.resolveToPromise(ressurs);
 }

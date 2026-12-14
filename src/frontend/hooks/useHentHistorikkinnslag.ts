@@ -1,7 +1,6 @@
 import { type HistorikkinnslagDto, hentHistorikkinnslag } from '@api/hentHistorikkinnslag';
 import { queryKeys } from '@hooks/keys/queryKeys';
 import { useSkalObfuskereData } from '@hooks/useSkalObfuskereData';
-import { useHttp } from '@navikt/familie-http';
 import { type DefaultError, type UseQueryOptions, useQuery } from '@tanstack/react-query';
 import type { BehandlerRolle, BehandlingId } from '@typer/behandling';
 import { LoggType } from '@typer/logg';
@@ -22,11 +21,10 @@ type Options = Omit<
 >;
 
 export function useHentHistorikkinnslag(behandlingId: BehandlingId, options?: Options) {
-    const { request } = useHttp();
     const skalObfuskereData = useSkalObfuskereData();
     return useQuery({
         queryKey: queryKeys.historikkinnslag(behandlingId),
-        queryFn: () => hentHistorikkinnslag(request, behandlingId),
+        queryFn: () => hentHistorikkinnslag(behandlingId),
         select: historikkinnslag => {
             let historikkinnslagKopi = [...historikkinnslag];
             if (skalObfuskereData) {

@@ -13,7 +13,7 @@ export function BrevSendtDialog({ settErBrevSendtDialogÅpen, erBrevSendtDialog�
 
     return (
         <Dialog open={erBrevSendtDialogÅpen} onOpenChange={settErBrevSendtDialogÅpen}>
-            <Dialog.Popup width={'24rem'}>
+            <Dialog.Popup width={'24rem'} closeOnOutsideClick={false}>
                 <Dialog.Header>
                     <Dialog.Title>Brev er sendt</Dialog.Title>
                 </Dialog.Header>
@@ -31,7 +31,7 @@ export function BrevSendtDialog({ settErBrevSendtDialogÅpen, erBrevSendtDialog�
                         </Dialog.CloseTrigger>
                         <Dialog.CloseTrigger>
                             <Button
-                                variant={'secondary'}
+                                variant={'primary'}
                                 key={'oppgavebenken'}
                                 size={'medium'}
                                 onClick={() => navigate('/oppgaver')}
