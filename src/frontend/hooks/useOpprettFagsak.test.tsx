@@ -3,12 +3,12 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import type { QueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
+import { lagQueryClient } from '@testutils/queryClient';
 import { lagFagsak } from '@testutils/testdata/fagsakTestdata';
-import { lagTestQueryClient, TestProviders } from '@testutils/testrender';
+import { TestProviders } from '@testutils/testrender';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-
 import { useOpprettFagsak } from './useOpprettFagsak';
 
 let queryClient: QueryClient;
@@ -18,7 +18,7 @@ function Wrapper({ children }: PropsWithChildren) {
 }
 
 beforeEach(() => {
-    queryClient = lagTestQueryClient();
+    queryClient = lagQueryClient();
 });
 
 const payload = { personIdent: '12345678910' };
