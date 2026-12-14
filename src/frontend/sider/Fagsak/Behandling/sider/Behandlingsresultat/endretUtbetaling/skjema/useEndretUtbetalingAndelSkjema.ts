@@ -39,6 +39,9 @@ export function useEndretUtbetalingAndelSkjema(
             .then(oppdatertBehandling => {
                 lukkSkjema();
                 queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.endretUtbetalingAndeler(oppdatertBehandling.behandlingId),
+                });
             })
             .catch(e => {
                 const message = e instanceof Error ? e.message : 'En ukjent feil oppstod.';

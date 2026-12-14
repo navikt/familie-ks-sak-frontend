@@ -2,6 +2,7 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsakId } from '@hooks/useFagsakId';
+import { useHentEndretUtbetalingAndeler } from '@hooks/useHentEndretUtbetalingAndeler';
 import { useHentPersonerMedUgyldigEtterbetalingsperiode } from '@hooks/useHentPersonerMedUgyldigEtterbetalingsperiode';
 import { useHentUtbetalingsperioder } from '@hooks/useHentUtbetalingsperioder';
 import { useOppdaterBehandlingsresultat } from '@hooks/useOppdaterBehandlingsresultat';
@@ -40,6 +41,10 @@ const Behandlingsresultat = () => {
 
     const [visFeilmeldinger, settVisFeilmeldinger] = useState(false);
 
+    const { data: endretUtbetalingAndeler, error: endretUtbetalingAndelerError } = useHentEndretUtbetalingAndeler(
+        behandling.behandlingId
+    );
+
     const { data: personerMedUgyldigEtterbetalingsperiode = [] } = useHentPersonerMedUgyldigEtterbetalingsperiode(
         behandling.behandlingId
     );
@@ -56,6 +61,9 @@ const Behandlingsresultat = () => {
         onSuccess: oppdatertBehandling => {
             settVisFeilmeldinger(false);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.endretUtbetalingAndeler(oppdatertBehandling.behandlingId),
+            });
         },
         onError: () => settVisFeilmeldinger(true),
     });
@@ -204,8 +212,18 @@ const Behandlingsresultat = () => {
                     valutakurser={valutakurser}
                 />
             )}
-            {behandling.endretUtbetalingAndeler.length > 0 && (
-                <EndretUtbetalingAndelTabell åpenBehandling={behandling} />
+            {endretUtbetalingAndelerError && (
+                <Box marginBlock={'space-16'}>
+                    <LocalAlert status="error">
+                        <LocalAlert.Header>
+                            <LocalAlert.Title>Klarte ikke å hente endrede utbetalingsperioder</LocalAlert.Title>
+                        </LocalAlert.Header>
+                        <LocalAlert.Content>{endretUtbetalingAndelerError.message}</LocalAlert.Content>
+                    </LocalAlert>
+                </Box>
+            )}
+            {endretUtbetalingAndeler && endretUtbetalingAndeler.length > 0 && (
+                <EndretUtbetalingAndelTabell endretUtbetalingAndeler={endretUtbetalingAndeler} />
             )}
             {(behandling.årsak === BehandlingÅrsak.OVERGANGSORDNING_2024 ||
                 behandling.overgangsordningAndeler.length > 0) && (

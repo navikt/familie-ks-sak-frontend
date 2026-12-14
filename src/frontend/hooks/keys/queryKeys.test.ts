@@ -19,6 +19,7 @@ const fagsaknøkler = {
 
 const behandlingsnøkler = {
     brevmottakere: queryKeys.brevmottakere(BEHANDLING_ID),
+    endretUtbetalingAndeler: queryKeys.endretUtbetalingAndeler(BEHANDLING_ID),
     feilutbetaltValuta: queryKeys.feilutbetaltValuta(BEHANDLING_ID),
     genererteBrevbegrunnelser: queryKeys.genererteBrevbegrunnelser(BEHANDLING_ID, vedtaksperiodeId),
     historikkinnslag: queryKeys.historikkinnslag(BEHANDLING_ID),
