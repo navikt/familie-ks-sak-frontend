@@ -56,6 +56,9 @@ const Behandlingsresultat = () => {
         onSuccess: oppdatertBehandling => {
             settVisFeilmeldinger(false);
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.endretUtbetalingAndeler(oppdatertBehandling.behandlingId),
+            });
         },
         onError: () => settVisFeilmeldinger(true),
     });
