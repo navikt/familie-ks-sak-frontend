@@ -5,6 +5,7 @@ import { brevmottakerHandlers } from './brevmottakerHandlers';
 import { endretUtbetalingAndelHandlers } from './endretUtbetalingAndelHandlers';
 import { fagsakHandlers } from './fagsakHandlers';
 import { featureToggleHandlers } from './featureToggleHandlers';
+import { historikkinnslagHandlers } from './historikkinnslagHandlers';
 import { klageHandlers } from './klageHandlers';
 import { loggHandlers } from './loggHandlers';
 import { personHandlers } from './personHandlers';
@@ -30,4 +31,5 @@ export const handlers = [
     ...barnehagebarnHandlers,
     ...totrinnskontrollHandlers,
     ...vedtakHandlers,
+    ...historikkinnslagHandlers,
 ];
