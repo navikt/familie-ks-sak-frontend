@@ -4,13 +4,12 @@ import { byggFeiletRessurs, byggSuksessRessurs } from '@navikt/familie-typer';
 import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { server } from '@testutils/mocks/node';
-import { lagTestQueryClient } from '@testutils/testrender';
+import { lagQueryClient } from '@testutils/queryClient';
 import { FeatureToggle } from '@typer/featureToggles';
 import { logger } from '@utils/logger';
 import { HttpResponse, http } from 'msw';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-
 import { useHentFeatureToggles } from './useHentFeatureToggles';
 
 let queryClient: QueryClient;
@@ -20,7 +19,7 @@ function Wrapper({ children }: PropsWithChildren) {
 }
 
 beforeEach(() => {
-    queryClient = lagTestQueryClient();
+    queryClient = lagQueryClient();
 });
 
 afterEach(() => {
