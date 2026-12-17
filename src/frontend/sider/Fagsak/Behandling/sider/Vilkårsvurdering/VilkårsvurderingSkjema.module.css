@@ -5,3 +5,7 @@
     background-color: white;
     padding-bottom: 1rem;
 }
+
+.personlinje ~ * tr[id] {
+    scroll-margin-top: 13rem;
+}
