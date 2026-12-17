@@ -6,7 +6,7 @@ import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';
 import { lagVilkårResultat } from '@testutils/testdata/vilkårResultatTestdata';
 import { Resultat } from '@typer/vilkår';
 import type { PropsWithChildren } from 'react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 
 import {
     EkspanderbareVilkårResultatRaderProvider,
@@ -32,10 +32,11 @@ function renderMedProvider<T>(hook: () => T) {
     });
 }
 
-const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+let alertSpy: MockInstance<typeof window.alert>;
 
 beforeEach(() => {
     vi.clearAllMocks();
+    alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     vi.mocked(useErLesevisning).mockReturnValue(false);
     vi.mocked(useBehandling).mockReturnValue(lagBehandling());
 });
