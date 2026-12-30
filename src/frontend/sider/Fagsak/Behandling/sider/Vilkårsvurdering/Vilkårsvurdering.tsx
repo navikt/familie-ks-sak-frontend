@@ -2,9 +2,10 @@ import { queryKeys } from '@hooks/keys/queryKeys';
 import { useBehandling } from '@hooks/useBehandling';
 import { useErLesevisning } from '@hooks/useErLesevisning';
 import { useFagsak } from '@hooks/useFagsak';
+import { useHentManglendeMerkinger } from '@hooks/useHentManglendeMerkinger';
 import { useOppdaterVilkårsvurdering } from '@hooks/useOppdaterVilkårsvurdering';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
-import { BodyShort, ErrorMessage, ErrorSummary, InfoCard, List } from '@navikt/ds-react';
+import { BodyShort, ErrorMessage, ErrorSummary, InfoCard, List, LocalAlert } from '@navikt/ds-react';
 import Skjemasteg, { MAX_SKJEMASTEG_BREDDE } from '@sider/Fagsak/Behandling/sider/Skjemasteg';
 import { useQueryClient } from '@tanstack/react-query';
 import { BehandlingSteg, BehandlingÅrsak } from '@typer/behandling';
@@ -27,6 +28,10 @@ export function Vilkårsvurdering() {
     const erLesevisning = useErLesevisning();
 
     const { vilkårsvurdering, feiloppsummeringFeil } = useVilkårsvurderingContext();
+
+    const { data: manglendeMerkinger, error: manglendeMerkingerError } = useHentManglendeMerkinger(
+        behandling.behandlingId
+    );
 
     const {
         mutate: oppdaterVilkårsvurdering,
@@ -98,7 +103,19 @@ export function Vilkårsvurdering() {
                     </InfoCard.Content>
                 </InfoCard>
             )}
-            <ManglendeSvalbardmerkingVarsel manglendeSvalbardmerking={behandling.manglendeSvalbardmerking} />
+            {manglendeMerkingerError && (
+                <LocalAlert status="warning">
+                    <LocalAlert.Header>
+                        <LocalAlert.Title>
+                            Klarte ikke å sjekke om «Bosatt på Svalbard» mangler i vilkårene
+                        </LocalAlert.Title>
+                    </LocalAlert.Header>
+                    <LocalAlert.Content>{manglendeMerkingerError.message}</LocalAlert.Content>
+                </LocalAlert>
+            )}
+            <ManglendeSvalbardmerkingVarsel
+                manglendeSvalbardmerking={manglendeMerkinger?.manglendeSvalbardmerking ?? []}
+            />
             {erFeilISkjema && visFeilmeldinger && (
                 <ErrorSummary heading={'For å gå videre må du rette opp følgende:'}>
                     {feiloppsummeringFeil.map(item => (

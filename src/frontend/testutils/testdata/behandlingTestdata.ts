@@ -59,7 +59,6 @@ export function lagBehandling(behandling: Partial<IBehandling> = {}): IBehandlin
         utenlandskePeriodebeløp: [],
         valutakurser: [],
         sisteVedtaksperiodeVisningDato: undefined,
-        manglendeSvalbardmerking: [],
         ...behandling,
     };
 }

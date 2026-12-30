@@ -162,6 +162,7 @@ export function useVilkårResultatSkjema({
                 endreVilkårResultat: tilEndreVilkårResultat(lagretVilkårResultat, person, values),
             });
             queryClient.setQueryData(queryKeys.behandling(oppdatertBehandling), oppdatertBehandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(oppdatertBehandling.behandlingId) });
             kollapsRad();
             settFokusPåLeggTilPeriodeKnapp();
         } catch (error) {
