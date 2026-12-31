@@ -16,9 +16,12 @@ import { annenVurderingFeilmeldingId } from './GeneriskAnnenVurdering/AnnenVurde
 import { vilkårFeilmeldingId } from './GeneriskVilkår/VilkårTabell';
 
 export interface FeiloppsummeringFeil {
+    personIdent: string;
     skjemaelementId: string;
     feilmelding: string;
 }
+
+type FeilUtenPersonIdent = Omit<FeiloppsummeringFeil, 'personIdent'>;
 
 export const hentFeilIVilkårsvurdering = (personResultater: IPersonResultat[]): FeiloppsummeringFeil[] => {
     return personResultater.flatMap(personResultat => {
@@ -43,11 +46,11 @@ export const hentFeilIVilkårsvurdering = (personResultater: IPersonResultat[]):
                 oppfylteBarnetsAlderVilkårResultater,
                 barnehageplassVilkårResultater
             ),
-        ];
+        ].map(feil => ({ ...feil, personIdent: personResultat.personIdent }));
     });
 };
 
-const hentIkkeVurderteAndreVurderingerFeil = (personResultat: IPersonResultat): FeiloppsummeringFeil[] =>
+const hentIkkeVurderteAndreVurderingerFeil = (personResultat: IPersonResultat): FeilUtenPersonIdent[] =>
     personResultat.andreVurderinger
         .filter((annenVurdering: IAnnenVurdering) => annenVurdering.resultat === Resultat.IKKE_VURDERT)
         .map(annenVurdering => ({
@@ -55,7 +58,7 @@ const hentIkkeVurderteAndreVurderingerFeil = (personResultat: IPersonResultat): 
             feilmelding: `Et vilkår av typen '${annenVurderingConfig[annenVurdering.type].tittel}' er ikke fullstendig`,
         }));
 
-const hentIkkeVurderteVilkårFeil = (personResultat: IPersonResultat): FeiloppsummeringFeil[] =>
+const hentIkkeVurderteVilkårFeil = (personResultat: IPersonResultat): FeilUtenPersonIdent[] =>
     personResultat.vilkårResultater
         .filter((vilkårResultat: IVilkårResultat) => vilkårResultat.resultat === Resultat.IKKE_VURDERT)
         .map(vilkårResultat => ({
@@ -67,7 +70,7 @@ const hentBarnehageplassPeriodeStarterForSentFeil = (
     oppfylteBarnetsAlderVilkårResultater: IVilkårResultat[],
     barnehageplassVilkårResultater: IVilkårResultat[],
     barnetsAlder: Date
-): FeiloppsummeringFeil[] => {
+): FeilUtenPersonIdent[] => {
     const sisteOppfylteBarnetsAlderVilkårResultat = oppfylteBarnetsAlderVilkårResultater.reduce(
         (senesteVilkårResultat: IVilkårResultat | undefined, vilkårResultat) => {
             return isAfter(
@@ -98,7 +101,7 @@ const hentBarnehageplassPeriodeStarterForSentFeil = (
 const hentBarnetsalderVilkårManglerBarnehagePeriodeFeil = (
     oppfylteBarnetsAlderVilkårResultater: IVilkårResultat[],
     barnehageplassVilkårResultater: IVilkårResultat[]
-): FeiloppsummeringFeil[] => {
+): FeilUtenPersonIdent[] => {
     const feiledeVilkårResultater = oppfylteBarnetsAlderVilkårResultater.filter(barnetsAlderPeriode => {
         return barnetsAlderPeriodeManglerBarnehagePeriode(barnetsAlderPeriode.periode, barnehageplassVilkårResultater);
     });

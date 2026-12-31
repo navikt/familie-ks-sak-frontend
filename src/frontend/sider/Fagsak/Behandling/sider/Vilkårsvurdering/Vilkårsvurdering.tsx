@@ -14,6 +14,7 @@ import { Datoformat, isoStringTilFormatertString } from '@utils/dato';
 import { erProd } from '@utils/miljø';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useEkspanderbareVilkårsvurderingPaneler } from './EkspanderbareVilkårsvurderingPanelerContext';
 import { FyllUtVilkårsvurderingITestmiljøKnapp } from './FyllUtVilkårsvurderingITestmiljøKnapp';
 import { OppdaterRegisteropplysninger } from './OppdaterRegisteropplysninger';
 import { ManglendeSvalbardmerkingVarsel } from './Varsel/ManglendeSvalbardmerkingVarsel';
@@ -28,6 +29,7 @@ export function Vilkårsvurdering() {
     const erLesevisning = useErLesevisning();
 
     const { vilkårsvurdering, feiloppsummeringFeil } = useVilkårsvurderingContext();
+    const { ekspanderPanel } = useEkspanderbareVilkårsvurderingPaneler();
 
     const { data: manglendeMerkinger, error: manglendeMerkingerError } = useHentManglendeMerkinger(
         behandling.behandlingId
@@ -119,7 +121,11 @@ export function Vilkårsvurdering() {
             {erFeilISkjema && visFeilmeldinger && (
                 <ErrorSummary heading={'For å gå videre må du rette opp følgende:'}>
                     {feiloppsummeringFeil.map(item => (
-                        <ErrorSummary.Item href={`#${item.skjemaelementId}`} key={item.skjemaelementId}>
+                        <ErrorSummary.Item
+                            href={`#${item.skjemaelementId}`}
+                            key={item.skjemaelementId}
+                            onClick={() => ekspanderPanel(item.personIdent)}
+                        >
                             {item.feilmelding}
                         </ErrorSummary.Item>
                     ))}
