@@ -36,6 +36,7 @@ export function SlettVilkårResultat({ personIdent, vilkårResultat }: Props) {
             });
 
             queryClient.setQueryData(queryKeys.behandling(nyBehandling), nyBehandling);
+            queryClient.invalidateQueries({ queryKey: queryKeys.manglendeMerkinger(nyBehandling.behandlingId) });
         },
     });
 

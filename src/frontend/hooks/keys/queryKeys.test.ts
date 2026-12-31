@@ -25,6 +25,7 @@ const behandlingsnøkler = {
     historikkinnslag: queryKeys.historikkinnslag(BEHANDLING_ID),
     korrigertEtterbetaling: queryKeys.korrigertEtterbetaling(BEHANDLING_ID),
     korrigertVedtak: queryKeys.korrigertVedtak(BEHANDLING_ID),
+    manglendeMerkinger: queryKeys.manglendeMerkinger(BEHANDLING_ID),
     personerMedUgyldigEtterbetalingsperiode: queryKeys.personerMedUgyldigEtterbetalingsperiode(BEHANDLING_ID),
     refusjonEøs: queryKeys.refusjonEøs(BEHANDLING_ID),
     sammensattKontrollsak: queryKeys.sammensattKontrollsak(BEHANDLING_ID),

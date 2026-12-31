@@ -7,7 +7,6 @@ import type { INøkkelPar } from './common';
 import type { IRestKompetanse, IRestUtenlandskPeriodeBeløp, IRestValutakurs } from './eøsPerioder';
 import type { FagsakId } from './fagsak';
 import type { KlageResultat, KlageStatus, KlageÅrsak } from './klage';
-import type { ManglendeSvalbardmerking } from './ManglendeSvalbardmerking';
 import type { IRestOvergangsordningAndel } from './overgangsordningAndel';
 import { type IGrunnlagPerson, PersonType } from './person';
 import { type ISøknadDTO, Målform } from './søknad';
@@ -231,7 +230,6 @@ export interface IBehandling {
     utenlandskePeriodebeløp: IRestUtenlandskPeriodeBeløp[];
     valutakurser: IRestValutakurs[];
     sisteVedtaksperiodeVisningDato?: IsoDatoString;
-    manglendeSvalbardmerking: ManglendeSvalbardmerking[];
 }
 
 interface IArbeidsfordelingPåBehandling {

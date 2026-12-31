@@ -1,7 +1,11 @@
 import { oppdaterVilkårResultat } from '@api/oppdaterVilkårResultat';
+import { queryKeys } from '@hooks/keys/queryKeys';
+import type { QueryClient } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
+import { lagQueryClient } from '@testutils/queryClient';
 import { renderIVilkårsvurdering } from '@testutils/renderIVilkårsvurdering';
 import { lagBehandling } from '@testutils/testdata/behandlingTestdata';
+import { lagManglendeMerkinger } from '@testutils/testdata/manglendeMerkingerTestdata';
 import { lagPersonResultat } from '@testutils/testdata/personResultatTestdata';
 import { lagGrunnlagPerson } from '@testutils/testdata/personTestdata';
 import { lagVilkårResultat, lagVilkårResultatUi } from '@testutils/testdata/vilkårResultatTestdata';
@@ -39,7 +43,7 @@ const behandling = lagBehandling({
     personResultater: [lagPersonResultat({ personIdent: søker.personIdent, vilkårResultater: [lagretVilkårResultat] })],
 });
 
-function renderBosattIRiket(vilkårResultat = lagretVilkårResultat) {
+function renderBosattIRiket(vilkårResultat = lagretVilkårResultat, queryClient?: QueryClient) {
     return renderIVilkårsvurdering(
         <BosattIRiket
             lagretVilkårResultat={lagVilkårResultatUi(vilkårResultat)}
@@ -47,7 +51,7 @@ function renderBosattIRiket(vilkårResultat = lagretVilkårResultat) {
             person={søker}
             settFokusPåLeggTilPeriodeKnapp={vi.fn()}
         />,
-        { behandling }
+        { behandling, queryClient }
     );
 }
 
@@ -123,6 +127,33 @@ describe('BosattIRiket', () => {
             expect.objectContaining({
                 endretVilkårResultat: expect.objectContaining({ utdypendeVilkårsvurderinger: [] }),
             })
+        );
+    });
+
+    test('invaliderer manglende merkinger når vilkåret er lagret', async () => {
+        // Arrange
+        const queryClient = lagQueryClient();
+        queryClient.setQueryData(queryKeys.manglendeMerkinger(behandling.behandlingId), lagManglendeMerkinger());
+        const { screen, user } = renderBosattIRiket(
+            {
+                ...lagretVilkårResultat,
+                resultat: Resultat.OPPFYLT,
+                vurderesEtter: Regelverk.NASJONALE_REGLER,
+                periodeFom: '2024-06-01',
+                begrunnelse: 'Søker bor på Svalbard',
+            },
+            queryClient
+        );
+        vi.mocked(oppdaterVilkårResultat).mockResolvedValue(behandling);
+
+        // Act
+        await user.click(screen.getByRole('button', { name: 'Ferdig' }));
+
+        // Assert
+        await waitFor(() =>
+            expect(
+                queryClient.getQueryState(queryKeys.manglendeMerkinger(behandling.behandlingId))?.isInvalidated
+            ).toBe(true)
         );
     });
 

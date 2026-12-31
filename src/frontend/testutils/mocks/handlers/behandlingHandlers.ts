@@ -2,6 +2,7 @@ import { byggSuksessRessurs } from '@navikt/familie-typer';
 import { HttpResponse, http } from 'msw';
 
 import { lagBehandling, lagVisningBehandling } from '../../testdata/behandlingTestdata';
+import { lagManglendeMerkinger } from '../../testdata/manglendeMerkingerTestdata';
 import { hentBehandlingIdFraParams } from '../parametere';
 
 export const behandlingHandlers = [
@@ -22,5 +23,8 @@ export const behandlingHandlers = [
     }),
     http.get<{ behandlingId: string }>('/familie-ks-sak/api/behandlinger/:behandlingId/utbetalingsperioder', () => {
         return HttpResponse.json(byggSuksessRessurs([]));
+    }),
+    http.get<{ behandlingId: string }>('/familie-ks-sak/api/vilkårsvurdering/:behandlingId/manglende-merkinger', () => {
+        return HttpResponse.json(byggSuksessRessurs(lagManglendeMerkinger()));
     }),
 ];

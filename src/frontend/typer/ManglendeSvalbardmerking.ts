@@ -7,3 +7,7 @@ export interface ManglendeSvalbardmerkingPeriode {
     fom?: string;
     tom?: string;
 }
+
+export interface ManglendeMerkinger {
+    manglendeSvalbardmerking: ManglendeSvalbardmerking[];
+}
